@@ -40,6 +40,7 @@ a.lk:focus-visible,.btn:focus-visible{outline:3px solid var(--gd);outline-offset
 <button class="btn" style="border:0;font:inherit;font-weight:700;cursor:pointer" onclick="document.getElementById('ov').hidden=false">افتح التطبيق</button>
 </section>
 
+<div id="apk" hidden><div class="card" style="display:flex;align-items:center;gap:12px;border-color:var(--gd)"><div style="width:52px;height:52px;border-radius:14px;background:var(--gd);display:grid;place-items:center;font-size:1.6rem;flex:none">🛡️</div><div style="flex:1"><b style="color:var(--tx)">حمّل التطبيق (أندرويد)</b><br><small id="apks" style="color:var(--mu)">APK</small></div><a class="btn" style="margin:0;padding:10px 18px" href="dr3.apk" download>تحميل</a></div></div>
 <div class="card"><h2>🎣 اختبار التصيد</h2><p>12 رسالة حقيقية الشكل، تحدد فيها نصب ولا آمنة، وتشوف الشرح فوراً.</p></div>
 <div class="card"><h2>🔑 فاحص كلمة السر</h2><p>بيقيس قوة كلمتك على جهازك فقط، من غير ما يتبعت أو يتخزن أي شيء.</p></div>
 <div class="card"><h2>✅ قائمة التأمين ورتبتك</h2><p>علّم على اللي عملته، وارتقِ من مستجد لحد قائد الدرع.</p></div>
@@ -61,5 +62,6 @@ a.lk:focus-visible,.btn:focus-visible{outline:3px solid var(--gd);outline-offset
 </main>
 <div id="ov" hidden role="dialog" aria-modal="true" aria-label="تحميل التطبيق"><div class="box"><h2>حمّل «درع» على موبايلك</h2><p style="color:var(--mu);margin:0 0 8px">درع تطبيق ويب، يتثبّت على شاشتك زي أي تطبيق وبعدها تفتحه بضغطة:</p><p style="margin:4px 0"><b>أندرويد:</b> القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية».</p><p style="margin:4px 0"><b>آيفون:</b> زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p><button id="ib" class="btn" style="width:100%;border:0;margin:10px 0 0" hidden onclick="instNow()">📲 ثبّت التطبيق الآن</button><div style="display:flex;gap:8px;margin-top:14px"><a class="btn" style="flex:1;text-align:center;margin:0" href="app.html" target="_blank" rel="noopener">افتح التطبيق الآن</a><button onclick="document.getElementById('ov').hidden=true">إغلاق</button></div></div></div>
 <script>let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("ib").hidden=false});function instNow(){if(dp)dp.prompt()}if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>fetch("dr3.apk",{method:"HEAD"}).then(r=>{if(!r.ok)return;const n=+r.headers.get("content-length");if(n)document.getElementById("apks").textContent="APK · "+(n/1048576).toFixed(1)+" ميجا";document.getElementById("apk").hidden=false}).catch(()=>{})</script>
 </body>
 </html>
