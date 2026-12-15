@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>درع — أمانك الرقمي</title>
+<meta name="claude:search" content="تطبيق عربي للأمان الرقمي الشخصي: اختبار لكشف رسائل التصيد والنصب، فاحص قوة كلمات السر، قائمة تأمين الحسابات بنتيجة، ودليل طوارئ للاختراق، ونظام رتب عسكرية وتقرير جاهزية، وصفحة عن المطوّر، وتقييم بالنجوم، ووضع ليلي ونهاري، وتسجيل محلي بالاسم، وسياسة الخصوصية وشروط الاستخدام، وتحدي يومي ولوحة متصدرين وإحصائيات. مستوحى من بحث عن الحروب السيبرانية والعنصر البشري. يشبه تطبيقات التوعية بالأمن السيبراني.">
+<style>
+:root{--bg:#f3f1ea;--sf:#fff;--tx:#14213a;--mu:#5d6679;--ac:#14213a;--ac2:#b8862b;--ok:#1f7a4d;--bad:#b3362e;--bd:#d9d5c7;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1626;--sf:#17233a;--tx:#eef0f5;--mu:#a3adc2;--ac:#e5b84f;--ac2:#e5b84f;--ok:#4cc38a;--bad:#ff7b72;--bd:#2c3b58;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1626;--sf:#17233a;--tx:#eef0f5;--mu:#a3adc2;--ac:#e5b84f;--ac2:#e5b84f;--ok:#4cc38a;--bad:#ff7b72;--bd:#2c3b58;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--tx);font-family:"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif;line-height:1.7}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+main{max-width:640px;margin:0 auto;padding:16px 16px 96px}
+h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.15rem;margin:0 0 .6rem}
+.sub{color:var(--mu);font-size:.92rem;margin:0 0 14px}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:12px}
+.src{font-size:.8rem;color:var(--mu);border-right:3px solid var(--ac2);padding-right:8px;margin-top:12px}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--sf);color:var(--tx);padding:10px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--ac2);outline-offset:2px}
+.pri{background:var(--ac);color:var(--bg);border-color:var(--ac);font-weight:700}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--sf);border-top:1px solid var(--bd);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:5}
+nav button{flex:1;border:0;background:none;font-size:.64rem;padding:6px 2px;color:var(--mu)}
+nav button b{display:block;font-size:1.25rem}
+nav button[aria-selected="true"]{color:var(--ac);font-weight:700}
+.msg{background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:12px;margin:10px 0;direction:rtl}
+.res{padding:10px;border-radius:10px;margin-top:10px}.good{background:color-mix(in srgb,var(--ok) 15%,transparent);border:1px solid var(--ok)}.wrong{background:color-mix(in srgb,var(--bad) 15%,transparent);border:1px solid var(--bad)}
+.bar{height:10px;border-radius:6px;background:var(--bd);overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;width:0;transition:width .3s}
+input[type=text],input[type=password]{width:100%;font:inherit;padding:12px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);direction:ltr;text-align:left}
+label.ck{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--bd)}label.ck:last-child{border:0}
+input[type=checkbox]{width:22px;height:22px;margin-top:3px;accent-color:var(--ac2)}
+details{border-bottom:1px solid var(--bd);padding:8px 0}summary{cursor:pointer;font-weight:700}
+ol{padding-right:20px;margin:8px 0}
+.big{font-size:2rem;font-weight:800;color:var(--ac)}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14213a">
+</head>
+<body>
+<button id="th" onclick="togTh()" style="position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:10px;z-index:6;border-radius:50%;width:42px;height:42px;padding:0;font-size:1.1rem"></button>
+<main id="app"></main>
+<nav role="tablist" id="nav"></nav>
+<script>
+const TABS=[["home","🛡️","الرئيسية"],["quiz","🎣","اختبار التصيد"],["pw","🔑","كلمة السر"],["ck","✅","التأمين"],["sos","🚨","طوارئ"],["board","🏆","التقدم"],["me","👤","المطوّر"]];
+const Q=[
+{m:"رسالة SMS: «بنكك أوقف حسابك. ادخل الرابط خلال ساعة لتحديث بياناتك: bit.ly/x9»",s:true,e:"رابط مختصر وتهديد بوقت ضيق: علامتان كلاسيكيتان للتصيد. البنك الحقيقي لا يطلب بياناتك عبر رابط في رسالة."},
+{m:"رسالة من البنك: «كود التحقق 4821 لعملية شراء. لا تشاركه مع أي شخص.» وأنت فعلاً بتشتري حالياً.",s:false,e:"رسالة آمنة: متوقعة، بلا رابط، وبتحذرك من مشاركة الكود. المهم ما تديش الكود لأي حد."},
+{m:"واتساب من رقم غريب: «مبروك! كسبت جايزة 50 ألف جنيه. ابعت صورة بطاقتك لاستلامها.»",s:true,e:"جائزة لم تشارك في سحبها + طلب بيانات حساسة = نصب. تجاهل واحظر."},
+{m:"إيميل من «المدير العام»: «محتاج تحويل عاجل دلوقتي لمورد جديد، ومتقولش لحد.»",s:true,e:"استعجال وسرية وانتحال شخصية مسؤول: هندسة اجتماعية. اتأكد بمكالمة على رقمه المعروف."},
+{m:"إشعار من التطبيق نفسه على موبايلك: «تم تسجيل دخول جديد من جهاز آخر. لو مش إنت غيّر كلمة السر من الإعدادات.»",s:false,e:"إشعار مشروع: ما فيهوش رابط، وبيوجهك تفتح التطبيق بنفسك من الإعدادات."},
+{m:"رسالة: «شحنتك متوقفة. ادفع 15 جنيه رسوم من هذا الرابط لإعادة التسليم» وأنت مش مستني حاجة.",s:true,e:"رسوم صغيرة تغري بالدفع وسرقة بيانات البطاقة. ما تدخلش بيانات الدفع من رابط وصلك."},
+{m:"إعلان على فيسبوك: «حمّل ملف APK لتطبيق الخدمات الحكومية الجديد من هذا الرابط مباشرة»",s:true,e:"التطبيقات الرسمية تنزل من المتاجر الرسمية فقط. ملف APK من رابط ممكن يكون برمجية خبيثة."},
+{m:"رسالة من زميل: «لقيت فلاشة في الطريق وشغّلتها على الكمبيوتر بتاعي، جرّبها إنت كمان»",s:true,e:"ستوكسنت دخلت منشأة معزولة عن الإنترنت عبر وسائط التخزين. الفلاشة المجهولة خطر حقيقي."},
+{m:"رسالة من رقم شركة الاتصالات المسجل عندك: «فاتورتك صدرت. افتح تطبيق الشركة من موبايلك لعرضها.»",s:false,e:"رسالة آمنة: من رقم رسمي، بلا رابط، وبتوجهك تفتح التطبيق بنفسك."},
+{m:"رسالة: «تم رصد دخول مشبوه لحسابك. ابعتلنا كود التحقق اللي وصلك لإلغاء العملية»",s:true,e:"لا أحد رسمي يطلب كود التحقق. الكود معناه إنك بتسلّمهم مفتاح حسابك."},
+{m:"إيميل من support@paypa1-secure.com: «أكّد بياناتك الآن لتجنب غلق الحساب»",s:true,e:"العنوان بيقلد اسم معروف (رقم 1 بدل حرف l) + تهديد بالغلق. دقّق في عنوان المرسل."},
+{m:"إشعار في إعدادات موبايلك الرسمية: «يتوفر تحديث أمني للنظام»",s:false,e:"التحديثات من إعدادات الجهاز نفسه آمنة وضرورية لسد الثغرات."},
+{m:"مكالمة: «أنا من البنك، قولّي رقم الكارت والرقم السري لإيقاف عملية مشبوهة»",s:true,e:"البنك مش بيطلب الرقم السري أبداً. اقفل وكلّم البنك على الرقم المطبوع ورا الكارت."},
+{m:"واتساب من رقم جديد: «ده أنا صاحبك غيّرت رقمي. حوّلّي 500 جنيه بسرعة»",s:true,e:"انتحال شخصية. اتأكد بمكالمة صوتية على رقمه القديم قبل أي تحويل."},
+{m:"رسالة: «كود دخولك 3392 صالح 5 دقائق» وإنت لسه فاتح التطبيق بنفسك دلوقتي.",s:false,e:"رسالة متوقعة جاية بعد حركة قمت بيها. المهم ما تشاركش الكود مع حد."}];
+let qi=0,qs=0,answered=false;
+const WA_NUM="201553803073";
+const ALL=Q.slice(),N=8;ALL.forEach((q,i)=>q.id=i);
+function newRound(){const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}Q.length=0;Q.push(...a.slice(0,N))}
+newRound();
+const CK=["مفعّل التحقق بخطوتين على الإيميل وواتساب","كلمة سر مختلفة لكل حساب مهم","بستخدم مدير كلمات سر أو بسجلها بشكل آمن","نظام الموبايل والتطبيقات محدّثة","ما بفتحش روابط من رسائل غير متوقعة","بعمل نسخة احتياطية من صوري وملفاتي","قفل الشاشة شغال برمز قوي","ما بشاركش أكواد التحقق مع أي حد","ما بدخلش حسابي البنكي من واي فاي عام"];
+const SOS=[
+["حسابي اتهكر","غيّر كلمة السر فوراً من جهاز موثوق.|فعّل التحقق بخطوتين.|اخرج من كل الأجهزة المتصلة من إعدادات الحساب.|راجع الإيميل المرتبط والرسائل المرسلة.|نبّه أصحابك إن أي رسالة منك مؤخراً مش منك."],
+["ضغطت على لينك مشبوه","اقفل الصفحة ولا تدخل أي بيانات.|لو دخلت كلمة سر غيّرها فوراً في كل مكان استخدمتها.|شغّل فحص للموبايل أو الكمبيوتر.|راقب حسابك البنكي لأي حركة غريبة."],
+["اتصرفت فلوس أو بيانات بنكية","كلّم البنك على الرقم المطبوع ورا الكارت وأوقف الكارت.|ما تتصلش بأرقام جاية من رسالة.|احتفظ بسكرين شوت وأرقام العمليات.|بلّغ الجهات المختصة بمكافحة جرائم تقنية المعلومات (القانون 175 لسنة 2018)."],
+["حد بيبتزني","ما تدفعش ولا ترد بتهديد.|احفظ المحادثات والأدلة ولا تمسحها.|احظر الحساب بعد حفظ الأدلة.|بلّغ الجهات المختصة وكلّم شخص تثق فيه."],["موبايلي ضاع أو اتسرق","اتصل بشركة المحمول لإيقاف الشريحة.|غيّر كلمات سر الإيميل والحسابات المهمة من جهاز آخر.|استخدم خاصية تحديد الجهاز ومسح بياناته عن بعد.|بلّغ البنك لو فيه تطبيق بنكي على الجهاز."]];
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+let tab="home";
+function go(t){tab=t;location.hash=t;render()}
+function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button role="tab" aria-selected="${k==tab}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join("")}
+function render(){thb();if(tab=="policy"){$("#nav").innerHTML="";policy();window.scrollTo(0,0);return}if(!store.get("me",null)){$("#nav").innerHTML="";reg();window.scrollTo(0,0);return}nav();({home,quiz,pw,ck,sos,board,daily,me:about})[tab]();window.scrollTo(0,0)}
+const RANKS=["مستجد","جندي","عريف","رقيب","ملازم","قائد الدرع"];
+function pts(){const b=store.get("best",0),d=store.get("ck",[]).length;return Math.round(b/Q.length*50+d/CK.length*50)}
+function rank(){return RANKS[Math.min(5,Math.floor(pts()/20))]}
+function home(){const best=store.get("best",null),done=store.get("ck",[]).length;
+$("#app").innerHTML=`<h1>🛡️ درع</h1><p class="sub">${(store.get("me",null)||{}).name?"أهلاً "+esc(store.get("me").name)+"! ":""}أدوات بسيطة تحمي حياتك الرقمية من النصب والاختراق.</p>
+<div class="card"><h2>ليه الموضوع مهم؟</h2><p>أغلب الاختراقات بتبدأ بخداع إنسان، مش بكسر نظام. التصيد والهندسة الاجتماعية من أشهر مداخل الاختراق.</p><div class="src">من البحث: الاستراتيجية الوطنية المصرية للأمن السيبراني 2023–2027 بتنبّه إن الموظف قد يعرّض بيانات مؤسسته للخطر دون قصد.</div></div>
+<div class="card"><h2>حالتك دلوقتي</h2><p>أفضل نتيجة في اختبار التصيد: <span class="big">${best==null?"—":best+"/"+Q.length}</span></p><p>إجراءات التأمين المكتملة: <span class="big">${done}/${CK.length}</span></p></div>
+<div class="row"><button class="pri" onclick="go('quiz')">ابدأ اختبار التصيد</button><button onclick="go('ck')">افحص تأمينك</button></div>
+<div class="card" style="margin-top:12px"><h2>🔥 تحدي اليوم</h2><p class='sub'>3 أسئلة جديدة كل يوم. السلسلة: ${stkN()} يوم · نقاطك: ${store.get('xp',0)}</p><button class='pri' onclick="go('daily')">${store.get('dly',{}).d==day()?'شوف نتيجتك':'ابدأ التحدي'}</button></div>
+<div class="card"><h2>رتبتك: ${rank()}</h2><div class="bar"><i style="width:${pts()}%;background:var(--ac2)"></i></div><p class="sub">${pts()} من 100 نقطة. ارفع رتبتك باختبار التصيد وقائمة التأمين.</p><button onclick="rep()">📋 تقرير الجاهزية</button><pre id="rp" style="white-space:pre-wrap;font:inherit"></pre></div>
+<div class="card"><h2>من الحروب إلى حياتك</h2><p><b>إستونيا 2007:</b> حجب خدمة عن مواقع الدولة والبنوك عبر أجهزة مصابة. <i>الدرس: حدّث جهازك حتى ما يتحول لجزء من هجوم.</i></p><p><b>ستوكسنت 2010:</b> دودة دخلت منشأة معزولة عن الإنترنت عبر وسائط التخزين. <i>الدرس: لا توصّل فلاشة مجهولة.</i></p><p><b>أوكرانيا 2015:</b> انقطاع الكهرباء عن نحو 230 ألف مستهلك بعد اختراق مسبق. <i>الدرس: التصيد غالباً هو الباب الأول.</i></p><div class="src">خلاصة البحث: الحرب السيبرانية مكمّلة للحرب التقليدية لا بديلة عنها، وحماية الفضاء السيبراني مسؤولية وطنية.</div></div>
+<div class="card"><h2>مصر والأمن السيبراني</h2><details><summary>برامج الاستراتيجية الوطنية 2023–2027</summary><ol><li>بناء إطار تشريعي متكامل</li><li>تعزيز الشراكة الوطنية</li><li>بناء دفاعات سيبرانية قوية وقادرة على الصمود</li><li>تعزيز التعاون الدولي</li><li>تغيير ثقافة المجتمع تجاه الأمن السيبراني</li><li>تشجيع البحث العلمي والابتكار</li></ol></details><p class="sub">البرنامج الخامس هو دور تطبيق «درع»: رفع وعي الفرد.</p></div>
+<p class="sub" style="text-align:center">مشروع بحثي: «الحروب السيبرانية كبديل للحروب التقليدية»<br>مدرسة شهداء 25 يناير الثانوية العسكرية</p>`}
+function quiz(){const q=Q[qi];
+if(qi>=Q.length){const b=store.get("best",0);if(qs>b)store.set("best",qs);
+$("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p><p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qi=0;qs=0;newRound();quiz()">إعادة الاختبار</button></div></div>`;return}
+answered=false;
+$("#app").innerHTML=`<p class="sub">سؤال ${qi+1} من ${Q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${esc(q.m)}</div><div class="row"><button onclick="ans(true)">🎣 نصب</button><button onclick="ans(false)">✅ آمنة</button></div><div id="fb"></div></div>`}
+function ans(v){if(answered)return;answered=true;const q=Q[qi],ok=v===q.s;if(ok){qs++;addXp(5)}rec(q,ok);
+$("#fb").innerHTML=`<div class="res ${ok?"good":"wrong"}"><b>${ok?"إجابة صحيحة.":"إجابة غير صحيحة."}</b> ${esc(q.e)}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="qi++;quiz()">${qi==Q.length-1?"شوف النتيجة":"التالي"}</button></div>`}
+function strength(p){if(!p)return null;let s=0;const l=p.length;
+if(l>=8)s++;if(l>=12)s++;if(l>=16)s++;
+if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
+const common=/(password|123456|qwerty|admin|iloveyou|0000|1111|abcd|مصر|egypt)/i;const tips=[];
+if(common.test(p)){s=Math.min(s,1);tips.push("فيها كلمة أو نمط شائع يتخمّن بسهولة.")}
+if(/(.)\1{2,}/.test(p)){s--;tips.push("فيها تكرار حروف متتالي.")}
+if(l<12)tips.push("خليها 12 حرف على الأقل.");
+if(!/[^A-Za-z0-9]/.test(p))tips.push("أضف رمز زي ! أو #.");
+if(l<16)tips.push("جملة طويلة من كلمات عشوائية أقوى من كلمة قصيرة معقدة.");
+s=Math.max(0,Math.min(s,6));const lv=s<=2?["ضعيفة","var(--bad)"]:s<=4?["متوسطة","var(--ac2)"]:["قوية","var(--ok)"];
+return{s,lv,tips}}
+const IC={wa:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M12 5.5a6.5 6.5 0 0 0-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1 0 12 5.5z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9.6 9.3c.3 2 2.3 4 4.4 4.5l1-1.1-1.4-.8-.7.5c-.8-.3-1.5-1-1.8-1.8l.5-.7-.8-1.4z" fill="#fff"/></svg>',ig:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#d6249f"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>',fb:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.2 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H8.8V13h2.1v6z" fill="#fff"/></svg>'};
+const LINKS=[["wa","واتساب","راسلني مباشرة","https://wa.me/201553803073"],["ig","إنستجرام","eyad.z7x","https://www.instagram.com/eyad.z7x?dmpr=dTMxYWZzZ3J0N2Zm"],["fb","فيسبوك","صفحتي الشخصية","https://www.facebook.com/share/1SkdQxtV8i/"]];
+function about(){$("#app").innerHTML=`<h1>👤 عن المطوّر</h1><p class="sub">صانع تطبيق «درع».</p><div class="card" style="text-align:center"><div style="font-size:2.4rem">🛡️</div><h2 style="margin:.3rem 0">Eyad Tamer Mamdouh Kamel</h2><p class="sub" style="margin:0">طالب بمدرسة شهداء 25 يناير الثانوية العسكرية<br>مادة التربية العسكرية 2026 / 2027</p></div><div class="card"><h2>تواصل معي</h2>${LINKS.map(([k,n,d,u])=>`<a href="${u}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--tx);text-decoration:none">${IC[k]}<span><b>${n}</b><br><small style="color:var(--mu)">${d}</small></span></a>`).join("")}</div>${fbHtml()}<div class="card"><button style="width:100%" onclick="go('policy')">📄 سياسة الخصوصية وشروط الاستخدام</button></div><div class="card"><h2>شارك التطبيق</h2><p class="sub">كل شخص بيتعلم يكتشف النصب بيحمي نفسه ومن حواليه.</p><button class="pri" onclick="shr()">مشاركة «درع»</button><p id="shm" class="sub"></p></div><div class="src">تطبيق مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية».</div>`}
+{const t=store.get("th",null);if(t)document.documentElement.dataset.theme=t}
+function dark(){const t=document.documentElement.dataset.theme;return t?t=="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function thb(){const b=$("#th");b.textContent=dark()?"☀️":"🌙";b.setAttribute("aria-label",dark()?"الوضع النهاري":"الوضع الليلي")}
+function togTh(){const t=dark()?"light":"dark";document.documentElement.dataset.theme=t;store.set("th",t);thb()}
+let fbR=0;
+function fbHtml(){const L=store.get("fb",[]);return `<div class="card"><h2>رأيك يهمنا</h2><p class="sub">قيّم التطبيق واكتب ملاحظتك. ${WA_NUM?"رأيك بيوصل لصاحب التطبيق مباشرة.":"التعليقات بتتحفظ على جهازك."}</p><div id="st" role="radiogroup" aria-label="التقييم">${[1,2,3,4,5].map(i=>`<button role="radio" aria-label="${i} نجوم" onclick="stR(${i})" style="border:0;background:none;font-size:1.9rem;padding:2px 4px;color:var(--ac2)">${i<=fbR?"★":"☆"}</button>`).join("")}</div><textarea id="fc" rows="3" maxlength="300" placeholder="اكتب تعليقك هنا" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></textarea><div class="row" style="margin-top:8px"><button class="pri" onclick="fbSend()">إرسال</button></div><p id="fm" class="sub"></p>${L.map(x=>`<div class="msg"><b style="color:var(--ac2)">${"★".repeat(x.r)}${"☆".repeat(5-x.r)}</b><br>${esc(x.t)}</div>`).join("")}</div>`}
+function stR(n){fbR=n;document.querySelectorAll("#st button").forEach((b,i)=>b.textContent=i<n?"★":"☆")}
+function fbSend(){if(!fbR){$("#fm").textContent="اختار عدد النجوم الأول.";return}const t=$("#fc").value.trim();const L=store.get("fb",[]);L.unshift({r:fbR,t:t||"(بدون تعليق)"});store.set("fb",L.slice(0,20));if(WA_NUM){window.open("https://wa.me/"+WA_NUM+"?text="+encodeURIComponent("رأيي في تطبيق درع:\n"+fbR+"/5 ★\n"+(t||"")),"_blank")}fbR=0;about();$("#fm").textContent="شكراً على رأيك."}
+function reg(){$("#app").innerHTML=`<div style="text-align:center;padding-top:12px"><div style="font-size:3rem">🛡️</div><h1>درع</h1><p class="sub">حماية حياتك الرقمية في مكان واحد: اختبار تصيد، فحص كلمات السر، قائمة تأمين ودليل طوارئ.</p></div><div class="card"><button style="width:100%;text-align:right" onclick="go('policy')">❔ أول مرة هنا؟ اقرأ سياسة الخصوصية والشروط</button></div><div class="card"><label for="rn">الاسم</label><input id="rn" type="text" autocomplete="name" placeholder="اكتب اسمك" style="direction:rtl;text-align:right;margin:4px 0 12px"><label for="rc">الإيميل أو رقم الموبايل (اختياري)</label><input id="rc" type="text" autocomplete="off" placeholder="name@mail.com أو 01xxxxxxxxx" style="margin:4px 0 12px"><label class="ck" style="border:0"><input id="ra" type="checkbox"><span>موافق على سياسة الخصوصية وشروط الاستخدام</span></label><button class="pri" style="width:100%" onclick="regGo()">ابدأ</button><p id="rm" class="sub"></p><p class="sub">ما فيش كلمة سر هنا. اسمك ونقاطك فقط هيظهروا في لوحة المتصدرين، ولو ما تحبش اختار «افتح من غير تسجيل».</p><button style="width:100%" onclick="regSkip()">افتح من غير تسجيل</button></div>`}
+function regGo(){const n=$("#rn").value.trim();if(!n){$("#rm").textContent="اكتب اسمك الأول.";return}if(!$("#ra").checked){$("#rm").textContent="لازم توافق على السياسة والشروط الأول.";return}store.set("me",{name:n.slice(0,40),contact:$("#rc").value.trim().slice(0,60)});tab="home";render()}
+function regSkip(){store.set("me",{name:"",contact:""});tab="home";render()}
+const PL=[["١) إيه اللي بنجمعه",["الاسم والإيميل وكلمة السر لما تعمل حساب. كلمة السر بتتخزن مشفّرة عند Supabase ومحدش يقدر يقراها.","نتيجة اختبار التصيد، والإجراءات اللي علّمت عليها في قائمة التأمين، ورتبتك.","التقييم والتعليقات اللي بتكتبها، ووضع العرض (ليلي أو نهاري).","كلمة السر اللي بتجرّبها في الفاحص ما بتتخزنش ولا بتتبعت، والفحص بيتم على جهازك.","ما فيش كلمات سر ولا حسابات بنكية ولا صور ولا موقع جغرافي."]],["٢) ليه بنجمعها",["عشان نرحّب بيك باسمك.","عشان نحفظ تقدمك ورتبتك.","عشان تقدر تبعت رأيك لصاحب التطبيق."]],["٣) مين بيشوف إيه",["اسمك ونقاطك بيظهروا لكل المستخدمين في لوحة المتصدرين. الإيميل ما بيظهرش لأي مستخدم، لكن صاحب المشروع يقدر يشوفه من لوحة Supabase، وصاحب التطبيق (الأدمن) بيشوف الأسماء وعدد المستخدمين وآراءهم، وممكن يعدّل النقاط أو يخفي الاسم من اللوحة أو يوقف أو يحذف حساب بيخالف الشروط.","رأيك (النجوم والتعليق) بيتحفظ عند صاحب التطبيق ويقدر يقراه.","التطبيق مستضاف على GitHub Pages، والبيانات على Supabase، وممكن يسجّلوا زيارات عادية حسب سياساتهم.","مفيش إعلانات ومفيش بيع بيانات."]],["٤) مدة الاحتفاظ وإزاي تمسح",["حسابك وبياناتك بتفضل محفوظة طول ما حسابك موجود. لو عايز تحذف حسابك واسمك ونقاطك، كلّم صاحب التطبيق على واتساب.","تقدر تمسحها دلوقتي بالزرار اللي تحت، أو من إعدادات المتصفح."]],["٥) حقوقك",["من حقك تعرف البيانات المحفوظة (كلها ظاهرة جوه التطبيق) وتمسحها وتوقف الاستخدام في أي وقت.","لو بعتّ رأيك على واتساب وعايز تحذفه، كلّم صاحب التطبيق وهيمسحه."]],["٦) الصغار",["التطبيق مش بيجمع بيانات حساسة من أي مستخدم، ويفضّل إن ولي الأمر يتابع استخدام الصغار."]],["٧) شروط الاستخدام",["التطبيق مجاني وللتوعية والتعليم، والاستخدام شخصي.","المحتوى مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية» وعلى وقائع منشورة، وهو إرشادي ومش بديل لمتخصص أمن معلومات.","فاحص كلمة السر وقائمة التأمين تقديرات تقريبية ومش ضمان للحماية.","في حالات الاحتيال المالي كلّم البنك والجهات المختصة فوراً، ودليل الطوارئ مجرد خطوات أولية.","ممنوع استخدام التطبيق أو محتواه في أي إساءة أو اختراق للغير.","التطبيق بيتقدّم «زي ما هو» من غير ضمان إنه هيشتغل من غير انقطاع.","استخدامك للتطبيق معناه موافقتك على الشروط دي."]],["٨) تغييرات على الصفحة",["لو حصل تغيير، بنحدّث التاريخ اللي تحت، والتغيير بيسري من يوم النشر."]]];
+function policy(){$("#app").innerHTML=`<button onclick="go('home')">← رجوع</button><h1 style="margin-top:12px">سياسة الخصوصية وشروط الاستخدام</h1><p class="sub">الصفحة دي بتقولك بالظبط إيه البيانات اللي التطبيق بيحفظها، وليه، ومين بيشوفها، وإزاي تمسحها.</p>${PL.map(([h,l])=>`<div class="card"><h2>${h}</h2><ul style="padding-right:20px;margin:0">${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}<div class="card"><button id="wb" style="width:100%" onclick="wipe()">🗑️ امسح بياناتي من الجهاز</button></div><a class="pri" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px" href="https://wa.me/201553803073" target="_blank" rel="noopener">تواصل مع صاحب التطبيق على واتساب</a><p class="sub" style="margin-top:14px">آخر تحديث: ١٣ ديسمبر ٢٠٢٦ — واتساب: 01553803073</p>`}
+let wp=false;
+function wipe(){if(!wp){wp=true;$("#wb").textContent="اضغط تاني للتأكيد: هيتمسح كل شيء";return}['me','best','ck','fb','th','xp','st','stk','dly','uid','sess'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});document.documentElement.removeAttribute("data-theme");wp=false;qi=0;qs=0;newRound();tab="home";render()}
+const CLOUD={url:'https://ooygrapwoqxgeipifipu.supabase.co',key:'sb_publishable_i8p97x6G8yMjDsQs8e-A6w_8EDlOVGN'};
+function day(){return Math.floor(Date.now()/864e5)}
+function stkN(){const s=store.get('stk',{last:0,n:0});return s.last>=day()-1?s.n:0}
+function uid(){let u=store.get('uid',null);if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('uid',u)}return u}
+function addXp(n){store.set('xp',store.get('xp',0)+n);lbSend()}
+function rec(q,ok){const st=store.get('st',{r:0,w:0,q:{}});ok?st.r++:st.w++;const o=st.q[q.id]||{r:0,w:0};ok?o.r++:o.w++;st.q[q.id]=o;store.set('st',st)}
+async function lbTop(){if(CLOUD.url){try{const r=await fetch(CLOUD.url+'/rest/v1/scores?select=name,xp&order=xp.desc&limit=20',{headers:{apikey:CLOUD.key}});if(r.ok)return{cloud:true,rows:await r.json()}}catch(e){}}const xp=store.get('xp',0),me=store.get('me',null)||{};return{cloud:false,rows:xp?[{name:me.name||'أنت',xp}]:[]}}
+async function lbSend(){if(!CLOUD.url)return;try{const me=store.get('me',null)||{};await fetch(CLOUD.url+'/rest/v1/scores?on_conflict=uid',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({uid:uid(),name:(me.name||'مجهول').slice(0,40),xp:store.get('xp',0)})})}catch(e){}}
+let DQ=[],di=0,ds=0,dans=false;
+function daily(){const d=day(),s=store.get('dly',null);
+if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='card'><p class='big'>${s.s}/3</p><p>خلّصت تحدي النهارده. السلسلة: <b>${stkN()}</b> يوم. ارجع بكرة لتحدي جديد.</p><button onclick="go('board')">شوف تقدمك</button></div>`;return}
+if(!DQ.length||DQ.d!=d){DQ=[0,1,2].map(k=>ALL[(d*5+k*4)%ALL.length]);DQ.d=d;di=0;ds=0}
+dans=false;const q=DQ[di];
+$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من 3</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
+function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==2?'أنهِ التحدي':'التالي'}</button></div>`}
+function dNext(){di++;if(di>=3){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==3)addXp(10);store.set('dly',{d,s:ds})}daily()}
+function board(){const xp=store.get('xp',0),st=store.get('st',{r:0,w:0,q:{}}),tot=st.r+st.w,acc=tot?Math.round(st.r/tot*100):0;
+const hard=Object.entries(st.q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
+$('#app').innerHTML=`<h1>🏆 التقدم</h1><div class='card'><h2>لوحة المتصدرين</h2><div id='lb' class='sub'>جاري التحميل…</div></div><div class='card'><h2>إحصائياتك</h2><p>نقاطك: <b>${xp}</b> · السلسلة: <b>${stkN()}</b> يوم</p><p>الأسئلة: ${tot} · الصحيح ${acc}%</p><div class='bar'><i style='width:${acc}%;background:var(--ok)'></i></div>${hard.length?`<h2 style='margin-top:12px'>أكتر أسئلة غلطت فيها</h2><ul style='padding-right:20px;margin:0'>${hard.map(([k,v])=>`<li>${esc(ALL[k].m.slice(0,60))}… (${v.w} مرة)</li>`).join('')}</ul>`:`<p class='sub'>جاوب على أسئلة عشان تظهر إحصائياتك.</p>`}</div>`;
+lbTop().then(r=>{$('#lb').innerHTML=r.rows.length?r.rows.map((x,i)=>`<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(x.name||'مجهول')}</span><b>${x.xp}</b></div>`).join('')+(r.cloud?'':`<p class='sub'>دلوقتي بتظهر نتيجتك أنت بس. اللوحة الجماعية بتشتغل بعد النشر على استضافة مع قاعدة بيانات.</p>`):'ابدأ الاختبار أو التحدي اليومي لتظهر هنا.'})}
+let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
+function inst(){if(dip){dip.prompt()}else{$('#im').textContent='من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».'}}
+function shr(){const u="https://dr3-app.github.io/shield-app/";if(navigator.share){navigator.share({title:"درع — أمانك الرقمي",url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(u);$("#shm").textContent="تم نسخ الرابط."}catch(e){$("#shm").textContent="انسخ الرابط من شريط العنوان."}}}
+function rep(){const t=`تقرير جاهزية «درع»\nالرتبة: ${rank()}\nالنقاط: ${pts()}/100\nاختبار التصيد: ${store.get("best",0)}/${Q.length}\nإجراءات التأمين: ${store.get("ck",[]).length}/${CK.length}`;$("#rp").textContent=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}}
+function pw(){$("#app").innerHTML=`<h1>🔑 فاحص كلمة السر</h1><p class="sub">الفحص بيحصل على جهازك فقط، ولا بيتبعت ولا بيتخزن أي حاجة.</p><div class="card"><input id="p" type="password" autocomplete="off" placeholder="اكتب كلمة سر للتجربة (متكتبش كلمتك الحقيقية)" oninput="chk()"><label class="ck" style="border:0"><input type="checkbox" onchange="$('#p').type=this.checked?'text':'password'"> إظهار</label><div class="bar"><i id="b"></i></div><div id="o"></div></div><div class="card"><h2>قاعدة سريعة</h2><p>الطول أهم من التعقيد: جملة من 4 كلمات عشوائية أقوى وأسهل في الحفظ.</p></div>`}
+function chk(){const r=strength($("#p").value),b=$("#b");
+if(!r){b.style.width="0";$("#o").innerHTML="";return}
+b.style.width=(r.s/6*100)+"%";b.style.background=r.lv[1];
+$("#o").innerHTML=`<b style="color:${r.lv[1]}">القوة: ${r.lv[0]}</b><ul>${r.tips.map(t=>`<li>${t}</li>`).join("")}</ul>`}
+function ck(){const d=store.get("ck",[]);
+$("#app").innerHTML=`<h1>✅ قائمة التأمين</h1><p class="sub">علّم على اللي عملته فعلاً.</p><div class="card"><div class="big" id="sc"></div><div class="bar"><i id="cb"></i></div><div id="msg"></div></div><div class="card">${CK.map((t,i)=>`<label class="ck"><input type="checkbox" ${d.includes(i)?"checked":""} onchange="tg(${i},this.checked)"><span>${t}</span></label>`).join("")}</div>`;upd()}
+function tg(i,v){let d=store.get("ck",[]);d=d.filter(x=>x!==i);if(v)d.push(i);store.set("ck",d);upd()}
+function upd(){const n=store.get("ck",[]).length,p=n/CK.length;
+$("#sc").textContent=n+" / "+CK.length;$("#cb").style.width=(p*100)+"%";$("#cb").style.background=p<.5?"var(--bad)":p<.9?"var(--ac2)":"var(--ok)";
+$("#msg").textContent=p==1?"تأمينك ممتاز. راجع القائمة كل فترة.":p>=.5?"قطعت شوط كويس. كمّل الباقي.":"ابدأ بالتحقق بخطوتين، هو أكبر فرق."}
+function sos(){$("#app").innerHTML=`<h1>🚨 دليل الطوارئ</h1><p class="sub">اختار الموقف واتبع الخطوات بالترتيب.</p><div class="card">${SOS.map(([t,s])=>`<details><summary>${t}</summary><ol>${s.split("|").map(x=>`<li>${x}</li>`).join("")}</ol></details>`).join("")}</div><div class="src">من البحث: الاستراتيجية المصرية تعدّ الدفاع الوطني خط الحماية الأول، والتحدي الأكبر تحويل النصوص إلى جاهزية فعلية، وده بيبدأ بوعي كل فرد.</div>`}
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]==h)&&h!=tab){tab=h;render()}});
+{const h=location.hash.slice(1);if(TABS.some(t=>t[0]==h))tab=h}
+render();
+</script>
+<script>
+// ===== حسابات حقيقية على Supabase =====
+const SBU=CLOUD.url,SBK=CLOUD.key;
+function sess(){return store.get('sess',null)}
+function saveS(j){store.set('sess',{access_token:j.access_token,refresh_token:j.refresh_token,uid:j.user?j.user.id:(sess()||{}).uid})}
+async function refresh(){const s=sess();if(!s)return false;try{const r=await fetch(SBU+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});const j=await r.json();if(r.ok&&j.access_token){saveS(j);return true}}catch(e){}return false}
+async function api(p,o={},retry=true){const s=sess(),h={apikey:SBK,'Content-Type':'application/json'};if(s)h.Authorization='Bearer '+s.access_token;let r;try{r=await fetch(SBU+p,{method:o.m||'GET',headers:{...h,...(o.h||{})},body:o.b?JSON.stringify(o.b):undefined})}catch(e){return{ok:false,s:0,j:null}}
+if(r.status===401&&s&&retry&&p.indexOf('/auth/')<0){if(await refresh())return api(p,o,false)}
+let j=null;try{j=await r.json()}catch(e){}return{ok:r.ok,s:r.status,j}}
+function em(r){if(!r.s)return 'تعذّر الاتصال بالسيرفر.';const t=(r.j&&(r.j.msg||r.j.error_description||r.j.message))||'';if(/Invalid login/i.test(t))return 'الإيميل أو كلمة السر غلط.';if(/already registered/i.test(t))return 'الإيميل ده مسجّل قبل كده، سجّل دخول.';if(/not confirmed/i.test(t))return 'أكّد إيميلك الأول من الرسالة اللي وصلتلك.';if(/rate limit/i.test(t))return 'محاولات كتير، جرّب بعد شوية.';return 'حصل خطأ: '+t}
+function addAdminTab(){if((store.get('me',null)||{}).admin&&!TABS.some(t=>t[0]=='admin'))TABS.push(['admin','🛠️','الإدارة'])}
+async function loadMe(){const s=sess();if(!s)return;const r=await api('/rest/v1/profiles?id=eq.'+s.uid+'&select=name,xp,is_admin,banned');const p=r.ok&&r.j&&r.j[0];if(!p)return;store.set('me',{name:p.name,admin:!!p.is_admin});store.set('xp',p.xp);store.set('flags',{banned:!!p.banned});addAdminTab()}
+let RM='up';
+function reg(){if(RM=='vc'){regCode();return}const up=RM=='up';$('#app').innerHTML=`<div style="text-align:center;padding-top:12px"><div style="font-size:3rem">🛡️</div><h1>درع</h1><p class="sub">حماية حياتك الرقمية في مكان واحد.</p></div><div class="card"><button style="width:100%;text-align:right" onclick="go('policy')">❔ أول مرة هنا؟ اقرأ سياسة الخصوصية والشروط</button></div><div class="card"><h2>${up?'إنشاء حساب':'تسجيل الدخول'}</h2>${up?`<label for="rn">الاسم</label><input id="rn" type="text" autocomplete="name" placeholder="اكتب اسمك" style="direction:rtl;text-align:right;margin:4px 0 12px">`:''}<label for="re">الإيميل</label><input id="re" type="text" inputmode="email" autocomplete="email" placeholder="name@mail.com" style="margin:4px 0 12px"><label for="rp">كلمة السر (8 حروف على الأقل)</label><input id="rp" type="password" autocomplete="${up?'new-password':'current-password'}" style="margin:4px 0 12px">${up?`<label class="ck" style="border:0"><input id="ra" type="checkbox"><span>موافق على سياسة الخصوصية وشروط الاستخدام</span></label>`:''}<button class="pri" style="width:100%" onclick="regGo()">${up?'إنشاء الحساب':'دخول'}</button><p id="rm" class="sub"></p><button style="width:100%" onclick="RM='${up?'in':'up'}';reg()">${up?'عندي حساب: سجّل دخول':'مفيش حساب؟ أنشئ واحد'}</button></div>`}
+async function regGo(){const up=RM=='up',e=$('#re').value.trim(),p=$('#rp').value,n=up?$('#rn').value.trim():'',m=$('#rm');
+if(up&&!n){m.textContent='اكتب اسمك الأول.';return}
+if(!/^\S+@\S+\.\S+$/.test(e)){m.textContent='اكتب إيميل صحيح.';return}
+if(p.length<8){m.textContent='كلمة السر لازم 8 حروف على الأقل.';return}
+if(up&&!$('#ra').checked){m.textContent='لازم توافق على السياسة والشروط.';return}
+m.textContent='لحظة…';
+const r=up?await api('/auth/v1/signup',{m:'POST',b:{email:e,password:p,data:{name:n.slice(0,40)}}}):await api('/auth/v1/token?grant_type=password',{m:'POST',b:{email:e,password:p}});
+if(!r.ok){if(/not confirmed/i.test(JSON.stringify(r.j||{}))){PE=e;await api('/auth/v1/resend',{m:'POST',b:{type:'signup',email:e}});RM='vc';reg();return}m.textContent=em(r);return}
+if(!r.j||!r.j.access_token){PE=e;RM='vc';reg();return}
+saveS(r.j);await loadMe();tab='home';render()}
+async function logout(){try{await api('/auth/v1/logout',{m:'POST'})}catch(e){}['sess','me','xp','st','stk','dly','best','ck','fb'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const i=TABS.findIndex(t=>t[0]=='admin');if(i>=0)TABS.splice(i,1);RM='in';tab='home';render()}
+function acct(){const me=store.get('me',null)||{};return `<div class="card"><h2>حسابك</h2><p>${esc(me.name||'')}${me.admin?' · أدمن':''}</p><button onclick="logout()" style="width:100%">تسجيل الخروج</button></div>`}
+function addXp(n){store.set('xp',store.get('xp',0)+n);lbSend()}
+async function lbSend(){const s=sess();if(!s)return;await api('/rest/v1/profiles?id=eq.'+s.uid,{m:'PATCH',h:{Prefer:'return=minimal'},b:{xp:store.get('xp',0)}})}
+async function lbTop(){const r=await api('/rest/v1/profiles?select=name,xp&xp=gt.0&order=xp.desc&limit=20');if(r.ok&&Array.isArray(r.j))return{cloud:true,rows:r.j};const xp=store.get('xp',0),me=store.get('me',null)||{};return{cloud:false,rows:xp?[{name:me.name||'أنت',xp}]:[]}}
+async function fbSend(){if(!fbR){$('#fm').textContent='اختار عدد النجوم الأول.';return}const t=$('#fc').value.trim().slice(0,300),L=store.get('fb',[]);L.unshift({r:fbR,t:t||'(بدون تعليق)'});store.set('fb',L.slice(0,20));const s=sess(),me=store.get('me',null)||{};const r=await api('/rest/v1/feedback',{m:'POST',h:{Prefer:'return=minimal'},b:{user_id:s&&s.uid,name:me.name||'',rating:fbR,comment:t}});fbR=0;tab='me';render();$('#fm').textContent=r.ok?'وصل رأيك لصاحب التطبيق، شكراً.':'اتحفظ على جهازك لكن ماوصلش للسيرفر.'}
+async function admin(){const A=$('#app');
+if(!(store.get('me',null)||{}).admin){A.innerHTML='<div class="card">الصفحة دي للأدمن بس.</div>';return}
+A.innerHTML='<h1>🛠️ لوحة الإدارة</h1><div class="card">جاري التحميل…</div>';
+const [u,f]=await Promise.all([api('/rest/v1/profiles?select=name,xp,created_at&order=xp.desc&limit=1000'),api('/rest/v1/feedback?select=name,rating,comment,created_at&order=created_at.desc&limit=50')]);
+if(!u.ok||!Array.isArray(u.j)){A.innerHTML='<div class="card">تعذّر التحميل.</div>';return}
+const U=u.j,F=Array.isArray(f.j)?f.j:[],avg=F.length?(F.reduce((a,x)=>a+x.rating,0)/F.length).toFixed(1):'—',nw=U.filter(x=>Date.now()-new Date(x.created_at).getTime()<864e5).length;
+A.innerHTML=`<h1>🛠️ لوحة الإدارة</h1><div class='card'><p>عدد المستخدمين: <span class='big'>${U.length}</span></p><p>جداد آخر 24 ساعة: <b>${nw}</b> · متوسط التقييم: <b>${avg}</b> ★ (${F.length})</p></div><div class='card'><h2>أعلى 10</h2>${U.slice(0,10).map((x,i)=>`<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span>${i+1}. ${esc(x.name||'مجهول')}</span><b>${x.xp}</b></div>`).join('')}</div><div class='card'><h2>آراء المستخدمين</h2>${F.length?F.map(x=>`<div class='msg'><b style='color:var(--ac2)'>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> ${esc(x.name||'')}<br>${esc(x.comment||'')}</div>`).join(''):`<p class='sub'>لسه مفيش آراء.</p>`}</div>`}
+function render(){thb();
+if(tab=='policy'){$('#nav').innerHTML='';policy();scrollTo(0,0);return}
+if(!sess()){$('#nav').innerHTML='';reg();scrollTo(0,0);return}
+nav();({home,quiz,pw,ck,sos,board,daily,me:about,admin})[tab]();
+if(tab=='me')$('#app').insertAdjacentHTML('beforeend',acct());scrollTo(0,0)}
+addAdminTab();render();if(sess())loadMe().then(()=>{addAdminTab();render()});
+</script>
+<script>if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
+<script>
+// ===== أدوات الأدمن =====
+let AU=[],AF=[],AN=null,AQ='',ADC=null;
+function uOf(id){return AU.find(x=>x.id==id)}
+async function admin(){const A=$('#app');
+if(!(store.get('me',null)||{}).admin){A.innerHTML='<div class="card">الصفحة دي للأدمن بس.</div>';return}
+A.innerHTML='<h1>🛠️ لوحة الإدارة</h1><div class="card">جاري التحميل…</div>';
+const [u,f,n]=await Promise.all([api('/rest/v1/profiles?select=id,name,xp,hidden,banned,created_at&order=xp.desc&limit=1000'),api('/rest/v1/feedback?select=id,name,rating,comment&order=created_at.desc&limit=50'),api('/rest/v1/announcements?select=id,text&order=id.desc&limit=1')]);
+if(!u.ok||!Array.isArray(u.j)){A.innerHTML='<div class="card">تعذّر التحميل. شغّل setup3.sql في Supabase.</div>';return}
+AU=u.j;AF=Array.isArray(f.j)?f.j:[];AN=Array.isArray(n.j)&&n.j[0]?n.j[0]:null;adminDraw()}
+function adminDraw(){const avg=AF.length?(AF.reduce((a,x)=>a+x.rating,0)/AF.length).toFixed(1):'—',nw=AU.filter(x=>Date.now()-new Date(x.created_at).getTime()<864e5).length;
+$('#app').innerHTML=`<h1>🛠️ لوحة الإدارة</h1><div class='card'><p>المستخدمين: <span class='big'>${AU.length}</span></p><p>جداد آخر 24 ساعة: <b>${nw}</b> · متوسط التقييم: <b>${avg}</b> ★ (${AF.length})</p><p id='am' class='sub'></p></div>
+<div class='card'><h2>📢 إعلان للجميع</h2>${AN?`<div class='msg'>${esc(AN.text)}</div><button onclick='adAnDel()'>حذف الإعلان الحالي</button>`:`<p class='sub'>مفيش إعلان حالياً.</p>`}<textarea id='an' rows='2' maxlength='300' placeholder='اكتب إعلان جديد' style='width:100%;font:inherit;padding:10px;margin-top:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)'></textarea><button class='pri' style='margin-top:8px' onclick='adPost()'>نشر</button></div>
+<div class='card'><h2>👥 المستخدمين</h2><input type='text' placeholder='ابحث بالاسم' value='${esc(AQ)}' oninput='AQ=this.value;adminList()' style='direction:rtl;text-align:right;margin-bottom:8px'><div id='ul'></div></div>
+<div class='card'><h2>آراء المستخدمين</h2>${AF.length?AF.map(x=>`<div class='msg'><b style='color:var(--ac2)'>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> ${esc(x.name||'')}<br>${esc(x.comment||'')}<br><button onclick="adFb(${x.id})">حذف</button></div>`).join(''):`<p class='sub'>لسه مفيش آراء.</p>`}</div>`;adminList()}
+function adminList(){const q=AQ.trim().toLowerCase(),L=AU.filter(x=>!q||(x.name||'').toLowerCase().includes(q)).slice(0,100);
+$('#ul').innerHTML=L.length?L.map(x=>`<details><summary>${esc(x.name||'مجهول')} · <b>${x.xp}</b>${x.hidden?' 🙈':''}${x.banned?' ⛔':''}</summary><div class='row' style='margin:8px 0'><input id='x${x.id}' type='number' min='0' value='${x.xp}' style='flex:2;direction:ltr'><button onclick="adSet('${x.id}')">حفظ النقاط</button></div><div class='row'><button onclick="adZero('${x.id}')">تصفير</button><button onclick="adFlag('${x.id}','h')">${x.hidden?'إظهار في اللوحة':'إخفاء من اللوحة'}</button></div><div class='row' style='margin-top:6px'><button onclick="adFlag('${x.id}','b')">${x.banned?'فك الحظر':'حظر'}</button><button onclick="adDel('${x.id}')" style='color:var(--bad)'>${ADC==x.id?'اضغط تاني: حذف نهائي':'حذف الحساب'}</button></div></details>`).join(''):`<p class='sub'>مفيش نتائج.</p>`}
+function adMsg(t){const e=$('#am');if(e)e.textContent=t}
+async function adCall(fn,b,ok){const r=await api('/rest/v1/rpc/'+fn,{m:'POST',b});if(r.ok){ok();adminDraw();adMsg('تم.')}else adMsg('فشل: '+((r.j&&r.j.message)||'تأكد إنك شغّلت setup3.sql'))}
+function adSet(id){const v=Math.max(0,Math.min(1000000,parseInt($('#x'+id).value)||0));adCall('admin_set_xp',{uid:id,new_xp:v},()=>{uOf(id).xp=v})}
+function adZero(id){adCall('admin_set_xp',{uid:id,new_xp:0},()=>{uOf(id).xp=0})}
+function adFlag(id,k){const u=uOf(id);let h=u.hidden,b=u.banned;if(k=='h')h=!h;else b=!b;adCall('admin_set_flags',{uid:id,h,b},()=>{u.hidden=h;u.banned=b})}
+function adDel(id){if(ADC!=id){ADC=id;adminList();return}ADC=null;adCall('admin_delete_user',{uid:id},()=>{AU=AU.filter(x=>x.id!=id)})}
+async function adFb(id){const r=await api('/rest/v1/feedback?id=eq.'+id,{m:'DELETE',h:{Prefer:'return=minimal'}});if(r.ok){AF=AF.filter(x=>x.id!=id);adminDraw()}else adMsg('فشل الحذف.')}
+async function adPost(){const t=$('#an').value.trim().slice(0,300);if(!t)return;const r=await api('/rest/v1/announcements',{m:'POST',h:{Prefer:'return=representation'},b:{text:t}});if(r.ok&&Array.isArray(r.j)&&r.j[0]){AN=r.j[0];adminDraw();adMsg('اتنشر.')}else adMsg('فشل النشر.')}
+async function adAnDel(){if(!AN)return;const r=await api('/rest/v1/announcements?id=eq.'+AN.id,{m:'DELETE',h:{Prefer:'return=minimal'}});if(r.ok){AN=null;adminDraw()}else adMsg('فشل الحذف.')}
+async function annc(){const r=await api('/rest/v1/announcements?select=text&order=id.desc&limit=1');if(tab!='home')return;let h='';if((store.get('flags',null)||{}).banned)h+=`<div class='card' style='border-color:var(--bad)'>⛔ حسابك موقوف حالياً، ومش بتتحسب نقاطك.</div>`;if(r.ok&&Array.isArray(r.j)&&r.j[0])h+=`<div class='card' style='border-color:var(--ac2)'>📢 ${esc(r.j[0].text)}</div>`;if(h)$('#app').insertAdjacentHTML('afterbegin',h)}
+{const _r=render;render=function(){_r();if(tab=='home'&&sess())annc()}}
+</script>
+<script>
+// ===== تأكيد الإيميل بكود =====
+let PE='';
+function regCode(){$('#app').innerHTML=`<div style="text-align:center;padding-top:12px"><div style="font-size:3rem">📧</div><h1>أكّد إيميلك</h1><p class="sub">بعتنا كود على <b dir="ltr">${esc(PE)}</b>. اكتبه هنا عشان نتأكد إنك صاحب الإيميل.</p></div><div class="card"><label for="rc2">الكود</label><input id="rc2" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="10" placeholder="••••••" style="letter-spacing:6px;text-align:center;font-size:1.4rem;margin:6px 0 12px"><button class="pri" style="width:100%" onclick="codeGo()">تأكيد</button><p id="rm2" class="sub"></p><button style="width:100%;margin-bottom:8px" onclick="codeResend()">إعادة إرسال الكود</button><button style="width:100%" onclick="RM='in';reg()">رجوع لتسجيل الدخول</button><p class="sub" style="margin-top:10px">لو الكود ماوصلش، شوف مجلد الرسائل المزعجة (Spam). ولو الإيميل مسجّل قبل كده، ارجع وسجّل دخول.</p></div>`}
+async function codeGo(){const c=$('#rc2').value.replace(/\D/g,''),m=$('#rm2');if(c.length<6){m.textContent='اكتب الكود كامل.';return}m.textContent='لحظة…';const r=await api('/auth/v1/verify',{m:'POST',b:{type:'signup',email:PE,token:c}});if(!r.ok||!r.j||!r.j.access_token){m.textContent=/expired|invalid/i.test(JSON.stringify(r.j||{}))?'الكود غلط أو انتهت صلاحيته. اطلب كود جديد.':em(r);return}saveS(r.j);await loadMe();tab='home';RM='in';render()}
+async function codeResend(){const r=await api('/auth/v1/resend',{m:'POST',b:{type:'signup',email:PE}});$('#rm2').textContent=r.ok?'اتبعت كود جديد.':em(r)}
+</script>
+<script>
+// ===== تحميل APK + فاحص الروابط =====
+{const t=TABS.find(x=>x[0]=='pw');if(t){t[1]='🧰';t[2]='الأدوات'}}
+function inst(){location.href='%D8%AF%D8%B1%D8%B9.apk'}
+const SHORT=['bit.ly','tinyurl.com','t.co','cutt.ly','rb.gy','is.gd','shorturl.at','ow.ly','goo.gl','t.ly','tiny.cc','buff.ly','rebrand.ly','s.id','lnkd.in'];
+const BADTLD=['xyz','top','click','tk','ml','ga','cf','gq','zip','mov','icu','buzz','work','rest','cyou','sbs','cfd','monster','link','support'];
+const BRANDS=['paypal','facebook','instagram','whatsapp','google','apple','microsoft','amazon','netflix','vodafone','etisalat','fawry','instapay','binance','tiktok','snapchat','telegram','mastercard','banquemisr','paymob','youtube','gmail','icloud'];
+const KW=['login','signin','verify','secure','update','confirm','account','bank','wallet','gift','prize','free','bonus','otp','password','billing','suspend','recover'];
+const BADEXT=/\.(apk|exe|scr|bat|msi|jar|cmd|vbs|zip|rar)(\?|#|$)/i;
+function lkHtml(){return `<div class="card"><h2>🔗 فاحص الروابط المشبوهة</h2><p class="sub">الصق أي رابط وصلك، وهنقولك فيه علامات نصب ولا لأ. الفحص بيتم على جهازك، ومش بنفتح الرابط.</p><input id="lk" type="text" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا" style="direction:ltr;text-align:left;margin-bottom:8px" onkeydown="if(event.key=='Enter')lkScan()"><button class="pri" style="width:100%" onclick="lkScan()">افحص الرابط</button><div id="lo" style="margin-top:10px"></div></div>`}
+{const _pw=pw;pw=function(){_pw();$('#app').insertAdjacentHTML('beforeend',lkHtml())}}
+function lkScan(){const raw=$('#lk').value.trim(),o=$('#lo');if(!raw){o.innerHTML='';return}
+let s=0;const R=[],add=(n,t)=>{s+=n;R.push(t)};
+if(/^(javascript|data|vbscript|file|blob):/i.test(raw)){o.innerHTML=`<div class='res wrong'><b>🔴 خطر: ما تفتحوش</b><ul><li>نوع الرابط ده بيشغّل كود أو ملف على جهازك.</li></ul></div>`;return}
+let u=null;try{u=new URL(/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)?raw:'http://'+raw)}catch(e){}
+if(!u||!u.hostname||u.hostname.indexOf('.')<0&&!/^[\d.]+$/.test(u.hostname)){o.innerHTML=`<div class='res'>الرابط شكله مش صحيح. اتأكد إنك نسخته كامل.</div>`;return}
+const explicit=/^https?:\/\//i.test(raw),h=u.hostname.toLowerCase().replace(/^www\./,''),parts=h.split('.'),n=parts.length;
+const rawHost=raw.replace(/^[a-z][a-z0-9+.-]*:\/\//i,'').split(/[\/?#]/)[0];
+if(/^\d{1,3}(\.\d{1,3}){3}$/.test(h))add(3,'بيستخدم عنوان أرقام (IP) بدل اسم موقع معروف.');
+if(h.indexOf('xn--')>=0||/[^\x00-\x7F]/.test(rawHost))add(3,'اسم الموقع فيه حروف مموّهة، ممكن تكون بتقلّد موقع تاني.');
+if(u.username||u.password)add(4,'فيه @ جوه الرابط، وده بيخبّي الموقع الحقيقي اللي هتروحله.');
+if(explicit&&/^http:/i.test(raw))add(1,'الرابط مش مشفّر (http)، فأي بيانات بتتكتب ممكن تتسرّق.');
+if(SHORT.indexOf(h)>=0)add(2,'رابط مختصر بيخبّي الوجهة الحقيقية. افتحه بحذر أو اطلب الرابط الأصلي.');
+const tld=parts[n-1];if(BADTLD.indexOf(tld)>=0)add(2,'النهاية .'+esc(tld)+' كتير بتتستخدم في مواقع النصب.');
+if(n>=5)add(1,'عدد كبير من النطاقات الفرعية، وده أسلوب شائع للتمويه.');
+if((h.match(/-/g)||[]).length>=3)add(1,'اسم الموقع فيه شرطات كتير.');
+if(raw.length>100)add(1,'الرابط طويل جداً.');
+const lab0=(n>=3&&/^(com|co|org|net|gov|edu)$/.test(parts[n-2])&&parts[n-1].length==2)?parts[n-3]:parts[n-2];const kh=KW.filter(k=>h.indexOf(k)>=0);if(kh.length&&BRANDS.indexOf(lab0)<0)add(2,'اسم الموقع فيه كلمات زي «'+esc(kh[0])+'»، وده أسلوب شائع في النصب.');
+const kp=KW.filter(k=>(u.pathname+u.search).toLowerCase().indexOf(k)>=0);if(kp.length>=2)add(1,'مسار الرابط فيه كلمات حساسة (تسجيل دخول/تأكيد/حساب).');
+if(BADEXT.test(u.pathname))add(3,'الرابط بينزّل ملف تشغيل أو مضغوط. ما تحمّلوش إلا من مصدر رسمي.');
+if(u.port&&u.port!='80'&&u.port!='443')add(1,'بيستخدم بورت غير عادي.');
+const lab=(n>=3&&/^(com|co|org|net|gov|edu)$/.test(parts[n-2])&&parts[n-1].length==2)?parts[n-3]:parts[n-2];
+const nz=x=>x.replace(/0/g,'o').replace(/3/g,'e').replace(/4/g,'a').replace(/5/g,'s'),toks=[nz(h).replace(/1/g,'l'),nz(h).replace(/1/g,'i')].join('.').split(/[.\-_]/);
+const br=BRANDS.find(b=>toks.indexOf(b)>=0&&lab!==b);if(br)add(3,'اسم الموقع فيه «'+esc(br)+'» لكنه مش الموقع الرسمي المعروف. دقّق في الكتابة.');
+const lv=s>=4?['wrong','🔴 خطر: ما تفتحوش ولا تدخّل بيانات فيه']:s>=2?['','🟠 مشبوه: افتحه بحذر']:['good','🟢 مفيش علامات خطر واضحة'];
+const q=encodeURIComponent(u.href);
+o.innerHTML=`<div class='res ${lv[0]}' ${lv[0]?'':"style='border:1px solid var(--ac2)'"}><b>${lv[1]}</b><p style='margin:6px 0 0'>الموقع: <bdi dir='ltr'>${esc(h)}</bdi></p>${R.length?`<ul style='padding-right:20px;margin:6px 0 0'>${R.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class='sub' style='margin:8px 0 0'>ده فحص للشكل بس، مش ضمان أمان. روابط جديدة ممكن تكون خطيرة من غير علامات ظاهرة. أي رابط بيطلب كلمة سر أو كود تحقق أو فلوس يبقى نصب لحد ما تتأكد من مصدر رسمي.</p></div><p class='sub' style='margin:10px 0 4px'>فحص أعمق (بيفتح موقع خارجي):</p><div class='row'><a class='pri' style='text-align:center;text-decoration:none;padding:10px;border-radius:10px' target='_blank' rel='noopener noreferrer' href='https://www.virustotal.com/gui/search/${q}'>VirusTotal</a><a style='text-align:center;text-decoration:none;padding:10px;border-radius:10px;border:1px solid var(--bd);color:var(--tx)' target='_blank' rel='noopener noreferrer' href='https://transparencyreport.google.com/safe-browsing/search?url=${q}'>Google Safe Browsing</a></div>`}
+</script>
+<script src="features.js"></script>
+</body>
+</html>
