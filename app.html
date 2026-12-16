@@ -61,8 +61,8 @@ const Q=[
 {m:"رسالة: «كود دخولك 3392 صالح 5 دقائق» وإنت لسه فاتح التطبيق بنفسك دلوقتي.",s:false,e:"رسالة متوقعة جاية بعد حركة قمت بيها. المهم ما تشاركش الكود مع حد."}];
 let qi=0,qs=0,answered=false;
 const WA_NUM="201553803073";
-const ALL=Q.slice(),N=8;ALL.forEach((q,i)=>q.id=i);
-function newRound(){const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}Q.length=0;Q.push(...a.slice(0,N))}
+const ALL=Q.slice(),N=15,DN=5;ALL.forEach((q,i)=>q.id=i);
+function newRound(){window._pb=0;const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}Q.length=0;Q.push(...a.slice(0,N))}
 newRound();
 const CK=["مفعّل التحقق بخطوتين على الإيميل وواتساب","كلمة سر مختلفة لكل حساب مهم","بستخدم مدير كلمات سر أو بسجلها بشكل آمن","نظام الموبايل والتطبيقات محدّثة","ما بفتحش روابط من رسائل غير متوقعة","بعمل نسخة احتياطية من صوري وملفاتي","قفل الشاشة شغال برمز قوي","ما بشاركش أكواد التحقق مع أي حد","ما بدخلش حسابي البنكي من واي فاي عام"];
 const SOS=[
@@ -77,22 +77,25 @@ let tab="home";
 function go(t){tab=t;location.hash=t;render()}
 function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button role="tab" aria-selected="${k==tab}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join("")}
 function render(){thb();if(tab=="policy"){$("#nav").innerHTML="";policy();window.scrollTo(0,0);return}if(!store.get("me",null)){$("#nav").innerHTML="";reg();window.scrollTo(0,0);return}nav();({home,quiz,pw,ck,sos,board,daily,me:about})[tab]();window.scrollTo(0,0)}
-const RANKS=["مستجد","جندي","عريف","رقيب","ملازم","قائد الدرع"];
-function pts(){const b=store.get("best",0),d=store.get("ck",[]).length;return Math.round(b/Q.length*50+d/CK.length*50)}
-function rank(){return RANKS[Math.min(5,Math.floor(pts()/20))]}
+const RANKS=["مستجد","جندي","جندي أول","عريف","رقيب","رقيب أول","ملازم","نقيب","رائد","قائد الدرع"];
+const RT=[0,10,20,30,40,50,60,70,80,92];
+function pts(){const b=store.get("best",0),d=store.get("ck",[]).length;return Math.min(100,Math.round(b/Q.length*50+d/CK.length*50))}
+function rankIdx(p){let r=0;for(let i=0;i<RT.length;i++)if(p>=RT[i])r=i;return r}
+function rank(){return RANKS[rankIdx(pts())]}
 function home(){const best=store.get("best",null),done=store.get("ck",[]).length;
 $("#app").innerHTML=`<h1>🛡️ درع</h1><p class="sub">${(store.get("me",null)||{}).name?"أهلاً "+esc(store.get("me").name)+"! ":""}أدوات بسيطة تحمي حياتك الرقمية من النصب والاختراق.</p>
 <div class="card"><h2>ليه الموضوع مهم؟</h2><p>أغلب الاختراقات بتبدأ بخداع إنسان، مش بكسر نظام. التصيد والهندسة الاجتماعية من أشهر مداخل الاختراق.</p><div class="src">من البحث: الاستراتيجية الوطنية المصرية للأمن السيبراني 2023–2027 بتنبّه إن الموظف قد يعرّض بيانات مؤسسته للخطر دون قصد.</div></div>
 <div class="card"><h2>حالتك دلوقتي</h2><p>أفضل نتيجة في اختبار التصيد: <span class="big">${best==null?"—":best+"/"+Q.length}</span></p><p>إجراءات التأمين المكتملة: <span class="big">${done}/${CK.length}</span></p></div>
 <div class="row"><button class="pri" onclick="go('quiz')">ابدأ اختبار التصيد</button><button onclick="go('ck')">افحص تأمينك</button></div>
-<div class="card" style="margin-top:12px"><h2>🔥 تحدي اليوم</h2><p class='sub'>3 أسئلة جديدة كل يوم. السلسلة: ${stkN()} يوم · نقاطك: ${store.get('xp',0)}</p><button class='pri' onclick="go('daily')">${store.get('dly',{}).d==day()?'شوف نتيجتك':'ابدأ التحدي'}</button></div>
-<div class="card"><h2>رتبتك: ${rank()}</h2><div class="bar"><i style="width:${pts()}%;background:var(--ac2)"></i></div><p class="sub">${pts()} من 100 نقطة. ارفع رتبتك باختبار التصيد وقائمة التأمين.</p><button onclick="rep()">📋 تقرير الجاهزية</button><pre id="rp" style="white-space:pre-wrap;font:inherit"></pre></div>
+<div class="card" style="margin-top:12px"><h2>🔥 تحدي اليوم</h2><p class='sub'>${DN} أسئلة جديدة كل يوم + سؤال بونص. السلسلة: ${stkN()} يوم · نقاطك: ${store.get('xp',0)}</p><button class='pri' onclick="go('daily')">${store.get('dly',{}).d==day()?'شوف نتيجتك':'ابدأ التحدي'}</button></div>
+<div class="card"><h2>رتبتك: ${rank()}</h2><div class="bar"><i style="width:${pts()}%;background:var(--ac2)"></i></div><p class="sub">${pts()} من 100 نقطة${rankIdx(pts())<RT.length-1?" · باقي "+(RT[rankIdx(pts())+1]-pts())+" نقطة وتبقى «"+RANKS[rankIdx(pts())+1]+"»":" · وصلت لأعلى رتبة"}. ارفع رتبتك باختبار التصيد وقائمة التأمين.</p><button onclick="rep()">📋 تقرير الجاهزية</button><pre id="rp" style="white-space:pre-wrap;font:inherit"></pre></div>
 <div class="card"><h2>من الحروب إلى حياتك</h2><p><b>إستونيا 2007:</b> حجب خدمة عن مواقع الدولة والبنوك عبر أجهزة مصابة. <i>الدرس: حدّث جهازك حتى ما يتحول لجزء من هجوم.</i></p><p><b>ستوكسنت 2010:</b> دودة دخلت منشأة معزولة عن الإنترنت عبر وسائط التخزين. <i>الدرس: لا توصّل فلاشة مجهولة.</i></p><p><b>أوكرانيا 2015:</b> انقطاع الكهرباء عن نحو 230 ألف مستهلك بعد اختراق مسبق. <i>الدرس: التصيد غالباً هو الباب الأول.</i></p><div class="src">خلاصة البحث: الحرب السيبرانية مكمّلة للحرب التقليدية لا بديلة عنها، وحماية الفضاء السيبراني مسؤولية وطنية.</div></div>
 <div class="card"><h2>مصر والأمن السيبراني</h2><details><summary>برامج الاستراتيجية الوطنية 2023–2027</summary><ol><li>بناء إطار تشريعي متكامل</li><li>تعزيز الشراكة الوطنية</li><li>بناء دفاعات سيبرانية قوية وقادرة على الصمود</li><li>تعزيز التعاون الدولي</li><li>تغيير ثقافة المجتمع تجاه الأمن السيبراني</li><li>تشجيع البحث العلمي والابتكار</li></ol></details><p class="sub">البرنامج الخامس هو دور تطبيق «درع»: رفع وعي الفرد.</p></div>
 <p class="sub" style="text-align:center">مشروع بحثي: «الحروب السيبرانية كبديل للحروب التقليدية»<br>مدرسة شهداء 25 يناير الثانوية العسكرية</p>`}
 function quiz(){const q=Q[qi];
 if(qi>=Q.length){const b=store.get("best",0);if(qs>b)store.set("best",qs);
-$("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p><p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qi=0;qs=0;newRound();quiz()">إعادة الاختبار</button></div></div>`;return}
+const perfect=qs==Q.length&&!window._pb;if(perfect){window._pb=1;addXp(25)}
+$("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p>${perfect?"<p><b>🎯 بونص الدرجة الكاملة: +25 نقطة في لوحة المتصدرين</b></p>":""}<p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qi=0;qs=0;newRound();quiz()">إعادة الاختبار</button></div></div>`;return}
 answered=false;
 $("#app").innerHTML=`<p class="sub">سؤال ${qi+1} من ${Q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${esc(q.m)}</div><div class="row"><button onclick="ans(true)">🎣 نصب</button><button onclick="ans(false)">✅ آمنة</button></div><div id="fb"></div></div>`}
 function ans(v){if(answered)return;answered=true;const q=Q[qi],ok=v===q.s;if(ok){qs++;addXp(5)}rec(q,ok);
@@ -125,7 +128,7 @@ function regSkip(){store.set("me",{name:"",contact:""});tab="home";render()}
 const PL=[["١) إيه اللي بنجمعه",["الاسم والإيميل وكلمة السر لما تعمل حساب. كلمة السر بتتخزن مشفّرة عند Supabase ومحدش يقدر يقراها.","نتيجة اختبار التصيد، والإجراءات اللي علّمت عليها في قائمة التأمين، ورتبتك.","التقييم والتعليقات اللي بتكتبها، ووضع العرض (ليلي أو نهاري).","كلمة السر اللي بتجرّبها في الفاحص ما بتتخزنش ولا بتتبعت، والفحص بيتم على جهازك.","ما فيش كلمات سر ولا حسابات بنكية ولا صور ولا موقع جغرافي."]],["٢) ليه بنجمعها",["عشان نرحّب بيك باسمك.","عشان نحفظ تقدمك ورتبتك.","عشان تقدر تبعت رأيك لصاحب التطبيق."]],["٣) مين بيشوف إيه",["اسمك ونقاطك بيظهروا لكل المستخدمين في لوحة المتصدرين. الإيميل ما بيظهرش لأي مستخدم، لكن صاحب المشروع يقدر يشوفه من لوحة Supabase، وصاحب التطبيق (الأدمن) بيشوف الأسماء وعدد المستخدمين وآراءهم، وممكن يعدّل النقاط أو يخفي الاسم من اللوحة أو يوقف أو يحذف حساب بيخالف الشروط.","رأيك (النجوم والتعليق) بيتحفظ عند صاحب التطبيق ويقدر يقراه.","التطبيق مستضاف على GitHub Pages، والبيانات على Supabase، وممكن يسجّلوا زيارات عادية حسب سياساتهم.","مفيش إعلانات ومفيش بيع بيانات."]],["٤) مدة الاحتفاظ وإزاي تمسح",["حسابك وبياناتك بتفضل محفوظة طول ما حسابك موجود. لو عايز تحذف حسابك واسمك ونقاطك، كلّم صاحب التطبيق على واتساب.","تقدر تمسحها دلوقتي بالزرار اللي تحت، أو من إعدادات المتصفح."]],["٥) حقوقك",["من حقك تعرف البيانات المحفوظة (كلها ظاهرة جوه التطبيق) وتمسحها وتوقف الاستخدام في أي وقت.","لو بعتّ رأيك على واتساب وعايز تحذفه، كلّم صاحب التطبيق وهيمسحه."]],["٦) الصغار",["التطبيق مش بيجمع بيانات حساسة من أي مستخدم، ويفضّل إن ولي الأمر يتابع استخدام الصغار."]],["٧) شروط الاستخدام",["التطبيق مجاني وللتوعية والتعليم، والاستخدام شخصي.","المحتوى مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية» وعلى وقائع منشورة، وهو إرشادي ومش بديل لمتخصص أمن معلومات.","فاحص كلمة السر وقائمة التأمين تقديرات تقريبية ومش ضمان للحماية.","في حالات الاحتيال المالي كلّم البنك والجهات المختصة فوراً، ودليل الطوارئ مجرد خطوات أولية.","ممنوع استخدام التطبيق أو محتواه في أي إساءة أو اختراق للغير.","التطبيق بيتقدّم «زي ما هو» من غير ضمان إنه هيشتغل من غير انقطاع.","استخدامك للتطبيق معناه موافقتك على الشروط دي."]],["٨) تغييرات على الصفحة",["لو حصل تغيير، بنحدّث التاريخ اللي تحت، والتغيير بيسري من يوم النشر."]]];
 function policy(){$("#app").innerHTML=`<button onclick="go('home')">← رجوع</button><h1 style="margin-top:12px">سياسة الخصوصية وشروط الاستخدام</h1><p class="sub">الصفحة دي بتقولك بالظبط إيه البيانات اللي التطبيق بيحفظها، وليه، ومين بيشوفها، وإزاي تمسحها.</p>${PL.map(([h,l])=>`<div class="card"><h2>${h}</h2><ul style="padding-right:20px;margin:0">${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}<div class="card"><button id="wb" style="width:100%" onclick="wipe()">🗑️ امسح بياناتي من الجهاز</button></div><a class="pri" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px" href="https://wa.me/201553803073" target="_blank" rel="noopener">تواصل مع صاحب التطبيق على واتساب</a><p class="sub" style="margin-top:14px">آخر تحديث: ١٣ ديسمبر ٢٠٢٦ — واتساب: 01553803073</p>`}
 let wp=false;
-function wipe(){if(!wp){wp=true;$("#wb").textContent="اضغط تاني للتأكيد: هيتمسح كل شيء";return}['me','best','ck','fb','th','xp','st','stk','dly','uid','sess'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});document.documentElement.removeAttribute("data-theme");wp=false;qi=0;qs=0;newRound();tab="home";render()}
+function wipe(){if(!wp){wp=true;$("#wb").textContent="اضغط تاني للتأكيد: هيتمسح كل شيء";return}['me','best','ck','fb','th','xp','st','stk','dly','bon','uid','sess'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});document.documentElement.removeAttribute("data-theme");wp=false;qi=0;qs=0;newRound();tab="home";render()}
 const CLOUD={url:'https://ooygrapwoqxgeipifipu.supabase.co',key:'sb_publishable_i8p97x6G8yMjDsQs8e-A6w_8EDlOVGN'};
 function day(){return Math.floor(Date.now()/864e5)}
 function stkN(){const s=store.get('stk',{last:0,n:0});return s.last>=day()-1?s.n:0}
@@ -136,12 +139,12 @@ async function lbTop(){if(CLOUD.url){try{const r=await fetch(CLOUD.url+'/rest/v1
 async function lbSend(){if(!CLOUD.url)return;try{const me=store.get('me',null)||{};await fetch(CLOUD.url+'/rest/v1/scores?on_conflict=uid',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({uid:uid(),name:(me.name||'مجهول').slice(0,40),xp:store.get('xp',0)})})}catch(e){}}
 let DQ=[],di=0,ds=0,dans=false;
 function daily(){const d=day(),s=store.get('dly',null);
-if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='card'><p class='big'>${s.s}/3</p><p>خلّصت تحدي النهارده. السلسلة: <b>${stkN()}</b> يوم. ارجع بكرة لتحدي جديد.</p><button onclick="go('board')">شوف تقدمك</button></div>`;return}
-if(!DQ.length||DQ.d!=d){DQ=[0,1,2].map(k=>ALL[(d*5+k*4)%ALL.length]);DQ.d=d;di=0;ds=0}
+if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='card'><p class='big'>${s.s}/${DN}</p><p>خلّصت تحدي النهارده. السلسلة: <b>${stkN()}</b> يوم. ارجع بكرة لتحدي جديد.</p><button onclick="go('board')">شوف تقدمك</button></div>`;return}
+if(!DQ.length||DQ.d!=d){DQ=Array.from({length:DN},(_,k)=>ALL[(d*7+k*9)%ALL.length]);DQ.d=d;di=0;ds=0}
 dans=false;const q=DQ[di];
-$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من 3</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
-function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==2?'أنهِ التحدي':'التالي'}</button></div>`}
-function dNext(){di++;if(di>=3){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==3)addXp(10);store.set('dly',{d,s:ds})}daily()}
+$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من ${DN}</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
+function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==DN-1?'أنهِ التحدي':'التالي'}</button></div>`}
+function dNext(){di++;if(di>=DN){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==DN)addXp(20);store.set('dly',{d,s:ds})}daily()}
 function board(){const xp=store.get('xp',0),st=store.get('st',{r:0,w:0,q:{}}),tot=st.r+st.w,acc=tot?Math.round(st.r/tot*100):0;
 const hard=Object.entries(st.q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
 $('#app').innerHTML=`<h1>🏆 التقدم</h1><div class='card'><h2>لوحة المتصدرين</h2><div id='lb' class='sub'>جاري التحميل…</div></div><div class='card'><h2>إحصائياتك</h2><p>نقاطك: <b>${xp}</b> · السلسلة: <b>${stkN()}</b> يوم</p><p>الأسئلة: ${tot} · الصحيح ${acc}%</p><div class='bar'><i style='width:${acc}%;background:var(--ok)'></i></div>${hard.length?`<h2 style='margin-top:12px'>أكتر أسئلة غلطت فيها</h2><ul style='padding-right:20px;margin:0'>${hard.map(([k,v])=>`<li>${esc(ALL[k].m.slice(0,60))}… (${v.w} مرة)</li>`).join('')}</ul>`:`<p class='sub'>جاوب على أسئلة عشان تظهر إحصائياتك.</p>`}</div>`;
@@ -288,5 +291,8 @@ o.innerHTML=`<div class='res ${lv[0]}' ${lv[0]?'':"style='border:1px solid var(-
 <script src="quiz-bank.js"></script>
 <script src="tools-extra.js"></script>
 <script src="features.js"></script>
+<script src="bonus-bank.js"></script>
+<script src="shield.js"></script>
+<script src="mod.js"></script>
 </body>
 </html>
