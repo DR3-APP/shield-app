@@ -157,7 +157,13 @@ X.poll = async function () {
   const [a, b] = await Promise.all([
     api('/rest/v1/notifications?select=id,kind,text,read,created_at&order=id.desc&limit=60'),
     api('/rest/v1/announcements?select=id,text&order=id.desc&limit=20')]);
-  if (a.ok && Array.isArray(a.j)) X.N = a.j;
+  X.pe = a.ok ? 0 : a.s;                         // كود خطأ تحميل الرسائل (0 = تمام)
+  if (a.ok && Array.isArray(a.j)) {
+    const seen = X.N.reduce((m, n) => Math.max(m, n.id || 0), 0), first = !X.polled;
+    X.N = a.j; X.polled = true;
+    const fresh = a.j.filter(n => n.id > seen && !n.read);
+    if (!first && fresh.length) X.toast(fresh.some(n => n.kind == 'msg') ? '📩 وصلتك رسالة جديدة' : '🔔 تنبيه جديد');
+  }
   if (b.ok && Array.isArray(b.j)) X.A = b.j;
   X.hdr(); if ($('#xnb')) X.notifDraw();
 };
@@ -182,7 +188,7 @@ X.notifDraw = function () {
   if (t == 'msg') {
     const L = X.N.filter(isMsg);
     h = L.length ? L.map(n => `<div class="msg">${(!n.read || n._new) ? '<i class="xnew"></i>' : ''}✉️ ${esc(n.text)}<br><small style="color:var(--mu)">${ago(n.created_at)}</small></div>`).join('')
-      : empty('📭', 'مفيش رسائل', 'الرسائل اللي تيجيلك من إدارة التطبيق هتظهر هنا.');
+      : (X.pe ? empty('⚠️', 'تعذّر تحميل الرسائل', 'كود الخطأ ' + X.pe + '. ده معناه إن فيه مشكلة في إعدادات Supabase (جدول notifications أو صلاحيات القراءة).') : empty('📭', 'مفيش رسائل', 'الرسائل اللي تيجيلك من إدارة التطبيق هتظهر هنا.'));
   } else if (t == 'alr') {
     const L = X.N.filter(n => !isMsg(n));
     h = live.map(a => `<div class="msg" style="border-color:${a.lv == 'bad' ? 'var(--bad)' : 'var(--bd)'}">${esc(a.t)}${a.go ? ` <button style="padding:4px 10px" onclick="X.close();go('${a.go}')">يلا</button>` : ''}</div>`).join('')
@@ -488,7 +494,7 @@ X.boot = async function () {
   if (X.booted || !sess()) return; X.booted = true;
   await X.activity(); await loadMe(); if (X.reset) { store.set('xp', 0); X.reset = false }
   await Promise.all([X.poll(), X.loadRating()]); render();
-  if (!X.timer) X.timer = setInterval(() => { if (!document.hidden && sess()) X.poll() }, 60000);
+  if (!X.timer) X.timer = setInterval(() => { if (!document.hidden && sess()) X.poll() }, 30000);
 };
 
 /* ---------- 11) الربط مع التطبيق الأصلي ---------- */
@@ -683,6 +689,10 @@ X.diag = async function () {
 };
 
 // سياسة الخصوصية: قسم جديد للمميزات الجديدة
+PL.push(['١٠) فحص الملفات وحالة الهاتف', [
+  'فاحص الملفات بيقرا الملف اللي إنت بتختاره على جهازك بس. الملف ومحتواه واسمه ما بيترفعوش لأي سيرفر.',
+  'زرار VirusTotal بيفتح موقعهم برقم تعريف الملف (SHA-256) لو إنت ضغطت عليه، وده بيخضع لسياستهم.',
+  'حالة الهاتف (البطارية والشبكة ومعلومات الجهاز) بتتقرا من المتصفح وبتتعرض عندك بس، ومش بتتخزن ولا بتتبعت.']]);
 PL.push(['٩) الصورة والملف الشخصي والنشاط', [
   'الصورة اللي بترفعها بتتصغّر على جهازك وبتتخزن مع اسمك عند Supabase، وبتظهر في لوحة المتصدرين وفي ملفك الشخصي لباقي المستخدمين. تقدر تشيلها في أي وقت.',
   'بنسجّل وقت آخر نشاط ليك (إجابة في اختبار أو تحدي) عشان نطبّق قاعدة تصفير النقاط بعد الغياب.',
