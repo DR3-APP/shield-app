@@ -1,0 +1,10 @@
+-- درع — setup12 (اتطبّق على Supabase بتاريخ 2026-12-17 كـ migrations)
+-- 1) cleanup_notifications_and_function_grants:
+--    revoke all on public.notifications from anon;
+--    revoke truncate, trigger, references on public.notifications from authenticated;
+--    drop policy notif_select_own, notif_update_own (مكررين)؛
+--    قفل دوال المشرف/الـ triggers عن anon (revoke من public, anon)؛ guard_is_mod search_path = public.
+-- 2) fix_mod_set_hidden_vs_profiles_guard:
+--    profiles_guard بقى بيسمح بتغيير hidden بس للأدمن أو من داخل mod_set_hidden
+--    (اللي بتضبط shield.mod_hide='on' داخل الـ transaction بعد ما تتأكد من الصلاحية).
+-- النص الكامل لكل migration موجود في Supabase (list_migrations).

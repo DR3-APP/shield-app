@@ -1,0 +1,5 @@
+-- درع — setup10: نقاط محسوبة من السيرفر (اتطبّق على Supabase بتاريخ 2026-12-17)
+-- award_xp(kind): السيرفر بيحدد قيمة النقاط وحد أقصى يومي لكل نوع (بتوقيت القاهرة).
+--   quiz_ok +5 (حد 120 يومياً) | quiz_perfect +25 (8) | daily_ok +10 (5) | daily_done +20 (1) | bonus +25 (1)
+-- كمان فيه نسخة احتياطية profiles_backup_20261217 وجدول xp_log.
+-- (النص الكامل للتطبيق موجود في migration: server_side_xp_award_additive)

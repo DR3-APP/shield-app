@@ -55,7 +55,7 @@ BNS.pick = function (i) {
   if (BNS.done) return; BNS.done = true;
   const q = today(), ok = i === 0;
   store.set('bon', { d: day(), ok });
-  if (ok) addXp(BP);
+  if (ok) addXp(BP,'bonus');
   $('#bnf').innerHTML = `<div class="res ${ok ? 'good' : 'wrong'}"><b>${ok ? 'صح! +' + BP + ' نقطة.' : 'غلط. الصح: ' + esc(q.c)}</b> ${esc(q.e)}</div>`;
 };
 

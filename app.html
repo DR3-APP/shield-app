@@ -94,11 +94,11 @@ $("#app").innerHTML=`<h1>🛡️ درع</h1><p class="sub">${(store.get("me",nul
 <p class="sub" style="text-align:center">مشروع بحثي: «الحروب السيبرانية كبديل للحروب التقليدية»<br>مدرسة شهداء 25 يناير الثانوية العسكرية</p>`}
 function quiz(){const q=Q[qi];
 if(qi>=Q.length){const b=store.get("best",0);if(qs>b)store.set("best",qs);
-const perfect=qs==Q.length&&!window._pb;if(perfect){window._pb=1;addXp(25)}
+const perfect=qs==Q.length&&!window._pb;if(perfect){window._pb=1;addXp(25,'quiz_perfect')}
 $("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p>${perfect?"<p><b>🎯 بونص الدرجة الكاملة: +25 نقطة في لوحة المتصدرين</b></p>":""}<p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qi=0;qs=0;newRound();quiz()">إعادة الاختبار</button></div></div>`;return}
 answered=false;
 $("#app").innerHTML=`<p class="sub">سؤال ${qi+1} من ${Q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${esc(q.m)}</div><div class="row"><button onclick="ans(true)">🎣 نصب</button><button onclick="ans(false)">✅ آمنة</button></div><div id="fb"></div></div>`}
-function ans(v){if(answered)return;answered=true;const q=Q[qi],ok=v===q.s;if(ok){qs++;addXp(5)}rec(q,ok);
+function ans(v){if(answered)return;answered=true;const q=Q[qi],ok=v===q.s;if(ok){qs++;addXp(5,'quiz_ok')}rec(q,ok);
 $("#fb").innerHTML=`<div class="res ${ok?"good":"wrong"}"><b>${ok?"إجابة صحيحة.":"إجابة غير صحيحة."}</b> ${esc(q.e)}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="qi++;quiz()">${qi==Q.length-1?"شوف النتيجة":"التالي"}</button></div>`}
 function strength(p){if(!p)return null;let s=0;const l=p.length;
 if(l>=8)s++;if(l>=12)s++;if(l>=16)s++;
@@ -143,8 +143,8 @@ if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='
 if(!DQ.length||DQ.d!=d){DQ=Array.from({length:DN},(_,k)=>ALL[(d*7+k*9)%ALL.length]);DQ.d=d;di=0;ds=0}
 dans=false;const q=DQ[di];
 $('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من ${DN}</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
-function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==DN-1?'أنهِ التحدي':'التالي'}</button></div>`}
-function dNext(){di++;if(di>=DN){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==DN)addXp(20);store.set('dly',{d,s:ds})}daily()}
+function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10,'daily_ok')}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==DN-1?'أنهِ التحدي':'التالي'}</button></div>`}
+function dNext(){di++;if(di>=DN){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==DN)addXp(20,'daily_done');store.set('dly',{d,s:ds})}daily()}
 function board(){const xp=store.get('xp',0),st=store.get('st',{r:0,w:0,q:{}}),tot=st.r+st.w,acc=tot?Math.round(st.r/tot*100):0;
 const hard=Object.entries(st.q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
 $('#app').innerHTML=`<h1>🏆 التقدم</h1><div class='card'><h2>لوحة المتصدرين</h2><div id='lb' class='sub'>جاري التحميل…</div></div><div class='card'><h2>إحصائياتك</h2><p>نقاطك: <b>${xp}</b> · السلسلة: <b>${stkN()}</b> يوم</p><p>الأسئلة: ${tot} · الصحيح ${acc}%</p><div class='bar'><i style='width:${acc}%;background:var(--ok)'></i></div>${hard.length?`<h2 style='margin-top:12px'>أكتر أسئلة غلطت فيها</h2><ul style='padding-right:20px;margin:0'>${hard.map(([k,v])=>`<li>${esc(ALL[k].m.slice(0,60))}… (${v.w} مرة)</li>`).join('')}</ul>`:`<p class='sub'>جاوب على أسئلة عشان تظهر إحصائياتك.</p>`}</div>`;
@@ -193,10 +193,13 @@ const r=up?await api('/auth/v1/signup',{m:'POST',b:{email:e,password:p,data:{nam
 if(!r.ok){if(/not confirmed/i.test(JSON.stringify(r.j||{}))){PE=e;await api('/auth/v1/resend',{m:'POST',b:{type:'signup',email:e}});RM='vc';reg();return}m.textContent=em(r);return}
 if(!r.j||!r.j.access_token){PE=e;RM='vc';reg();return}
 saveS(r.j);await loadMe();tab='home';render()}
-async function logout(){try{await api('/auth/v1/logout',{m:'POST'})}catch(e){}['sess','me','xp','st','stk','dly','best','ck','fb'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const i=TABS.findIndex(t=>t[0]=='admin');if(i>=0)TABS.splice(i,1);RM='in';tab='home';render()}
+async function logout(){try{await api('/auth/v1/logout',{m:'POST'})}catch(e){}['sess','me','xp','xpq','st','stk','dly','best','ck','fb'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});const i=TABS.findIndex(t=>t[0]=='admin');if(i>=0)TABS.splice(i,1);RM='in';tab='home';render()}
 function acct(){const me=store.get('me',null)||{};return `<div class="card"><h2>حسابك</h2><p>${esc(me.name||'')}${me.admin?' · أدمن':''}</p><button onclick="logout()" style="width:100%">تسجيل الخروج</button></div>`}
-function addXp(n){store.set('xp',store.get('xp',0)+n);lbSend()}
-async function lbSend(){const s=sess();if(!s)return;await api('/rest/v1/profiles?id=eq.'+s.uid,{m:'PATCH',h:{Prefer:'return=minimal'},b:{xp:store.get('xp',0)}})}
+function addXp(n,k){store.set('xp',store.get('xp',0)+n);if(!k)return;const q=store.get('xpq',[]);q.push(k);store.set('xpq',q.slice(-200));xpFlush()}
+let _xf=false;
+async function xpFlush(){if(_xf||!sess())return;_xf=true;try{for(let i=0;i<200;i++){const q=store.get('xpq',[]);if(!q.length)break;const r=await api('/rest/v1/rpc/award_xp',{m:'POST',b:{p_kind:q[0]}});if(r.ok){store.set('xpq',store.get('xpq',[]).slice(1));if(typeof r.j==='number')store.set('xp',r.j)}else if(r.s>=400&&r.s<500&&r.s!=401&&r.s!=429){store.set('xpq',store.get('xpq',[]).slice(1))}else break}}finally{_xf=false}}
+addEventListener('online',xpFlush);setTimeout(xpFlush,1500);
+async function lbSend(){}
 async function lbTop(){const r=await api('/rest/v1/profiles?select=name,xp&xp=gt.0&order=xp.desc&limit=20');if(r.ok&&Array.isArray(r.j))return{cloud:true,rows:r.j};const xp=store.get('xp',0),me=store.get('me',null)||{};return{cloud:false,rows:xp?[{name:me.name||'أنت',xp}]:[]}}
 async function fbSend(){if(!fbR){$('#fm').textContent='اختار عدد النجوم الأول.';return}const t=$('#fc').value.trim().slice(0,300),L=store.get('fb',[]);L.unshift({r:fbR,t:t||'(بدون تعليق)'});store.set('fb',L.slice(0,20));const s=sess(),me=store.get('me',null)||{};const r=await api('/rest/v1/feedback',{m:'POST',h:{Prefer:'return=minimal'},b:{user_id:s&&s.uid,name:me.name||'',rating:fbR,comment:t}});fbR=0;tab='me';render();$('#fm').textContent=r.ok?'وصل رأيك لصاحب التطبيق، شكراً.':'اتحفظ على جهازك لكن ماوصلش للسيرفر.'}
 async function admin(){const A=$('#app');
@@ -295,5 +298,6 @@ o.innerHTML=`<div class='res ${lv[0]}' ${lv[0]?'':"style='border:1px solid var(-
 <script src="shield.js"></script>
 <script src="mod.js"></script>
 <script src="staffchat.js"></script>
+<script src="news.js"></script>
 </body>
 </html>
