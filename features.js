@@ -681,7 +681,10 @@ X.diag = async function () {
     fn_leaderboard: ['دالة اللوحة', 'setup4.sql'], fn_get_profile: ['دالة البروفايل', 'setup4.sql'], fn_admin_send_message: ['دالة رسالة الأدمن', 'setup4.sql'],
     trg_guard: ['حماية الصلاحيات', 'setup4.sql'], col_hearted: ['عمود القلب', 'setup5.sql'], fn_admin_heart_feedback: ['دالة القلب', 'setup5.sql'],
     fn_admin_broadcast: ['دالة الرسالة للكل', 'setup6.sql'], fn_app_rating: ['دالة التقييم', 'setup6.sql'],
-    fn_public_feedback: ['دالة آراء المستخدمين', 'setup6.sql'], col_is_public: ['عمود ظهور التعليق', 'setup6.sql']
+    fn_public_feedback: ['دالة آراء المستخدمين', 'setup6.sql'], col_is_public: ['عمود ظهور التعليق', 'setup6.sql'],
+    col_is_mod: ['عمود المشرف', 'setup7.sql'], fn_mod_list_users: ['دالة قائمة المشرف', 'setup7.sql'], fn_mod_send_message: ['دالة رسالة المشرف', 'setup7.sql'], fn_admin_set_mod: ['دالة ترقية مشرف', 'setup7.sql'],
+    tbl_staff_chat: ['جدول غرفة الإدارة', 'setup8.sql'], fn_staff_chat_send: ['دالة إرسال الغرفة', 'setup8.sql'],
+    fn_add_xp: ['دالة النقاط', 'setup9.sql'], trg_guard_xp: ['حارس النقاط والصلاحيات', 'setup9.sql'], notif_select_policy: ['صلاحية قراءة الرسائل', 'setup9.sql'], xp_funcs_definer: ['دوال النقاط تعمل بصلاحيات المالك', 'setup9.sql']
   };
   const miss = new Set();
   b.innerHTML = Object.keys(F).map(k => { const ok = r.j[k]; if (!ok) miss.add(F[k][1]); return `<div class="xrow"><span>${ok ? '✅' : '❌'}</span><span style="flex:1">${F[k][0]}</span><small style="color:var(--mu)">${F[k][1]}</small></div>` }).join('')
