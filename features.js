@@ -242,6 +242,19 @@ X.open = function (id) {
   X.vu = id; go('user');
 };
 const backBtn = () => `<button onclick="go(X.prev&&X.prev!='prof'&&X.prev!='user'?X.prev:'home')">← رجوع</button>`;
+/* آخر ظهور بالساعة (بتوقيت جهاز اللي بيتفرج) */
+X.lastSeen = function (t) {
+  const d = new Date(t), now = new Date(), diff = now - d;
+  if (isNaN(d)) return '';
+  if (diff < 6 * 6e4) return '🟢 متصل الآن';
+  const tm = d.toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' });
+  const sd = (a, b) => a.getFullYear() == b.getFullYear() && a.getMonth() == b.getMonth() && a.getDate() == b.getDate();
+  const y = new Date(now); y.setDate(y.getDate() - 1);
+  if (sd(d, now)) return 'آخر ظهور: النهارده الساعة ' + tm;
+  if (sd(d, y)) return 'آخر ظهور: أمس الساعة ' + tm;
+  return 'آخر ظهور: ' + d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' }) + ' الساعة ' + tm;
+};
+
 X.pv = async function (uid, self) {
   const A = $('#app'), my = tab;
   A.innerHTML = backBtn() + `<div class="card" style="text-align:center;margin-top:12px">جاري التحميل…</div>`;
@@ -252,7 +265,7 @@ X.pv = async function (uid, self) {
   if (!p) { A.innerHTML = backBtn() + `<div class="card" style="margin-top:12px">${r.s == 404 ? 'محتاج تشغّل setup4.sql في Supabase الأول.' : 'الملف ده مش متاح.'}</div>`; return }
   X.pa = undefined;
   const joined = p.created_at ? new Date(p.created_at).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long' }) : '—';
-  const act = p.last_active ? (Date.now() - new Date(p.last_active) < 864e5 ? 'نشط النهارده' : 'آخر نشاط ' + ago(p.last_active)) : '';
+  const act = p.last_active ? X.lastSeen(p.last_active) : '';
   A.innerHTML = backBtn() + `<div class="card" style="text-align:center;margin-top:12px">
 <div id="xavw">${av(p.avatar, p.name, 104)}</div>
 <h1 id="xpn" style="margin:.5rem 0 0">${esc(p.name || 'مجهول')}</h1>
