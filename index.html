@@ -37,46 +37,88 @@ input[type=text],input[type=password]{width:100%;font:inherit;padding:12px;borde
 :root[data-theme="dark"]{--ok:#4cc38a;--bad:#ff7b72;--ac2:#e5b84f}
 </style>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#14213a">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
-<main>
-<section class="hero">
-<div class="sh">🛡️</div>
-<h1>درع</h1>
-<div class="tag">وعيك… هو خط دفاعك الأول</div>
-<p>الحروب الحديثة مش بس دبابات وطيارات. أغلب الاختراقات بتبدأ برسالة بتضحك على إنسان. درع بيدرّبك تكشف النصب، وتقوّي كلمات سرك، وتعرف تتصرف لو حصل الأسوأ.</p>
-<button class="btn" style="border:0;font:inherit;font-weight:700;cursor:pointer" onclick="document.getElementById('ov').hidden=false">افتح التطبيق</button>
-<p><a href="#tools" style="color:var(--gd);font-weight:700">🧰 جرّب أدوات الأمان</a></p>
+<header class="s-top"><span aria-hidden="true">🛡️</span><b>درع</b><span class="sp"></span><a class="lnk" href="#features">المميزات</a><a class="lnk" href="#research">البحث</a><a class="lnk" href="#tools">الأدوات</a><button id="th" onclick="togTh()" aria-label="تبديل الوضع">🌙</button></header>
+<main class="s-wrap">
+<section class="s-hero">
+<div><span class="s-kick">أمانك الرقمي · مشروع بحثي</span>
+<h1>وعيك هو <span>خط دفاعك الأول</span></h1>
+<p class="lead">الحروب الحديثة مش بس دبابات وطيارات. أغلب الاختراقات بتبدأ برسالة بتضحك على إنسان. درع بيدرّبك تكشف النصب، وتقوّي كلمات سرك، وتعرف تتصرف لو حصل الأسوأ.</p>
+<div class="s-cta"><button class="btn" style="border:0;font:inherit;font-weight:700;cursor:pointer" onclick="document.getElementById('ov').hidden=false">📲 افتح التطبيق</button><a class="ghost" href="#tools">🧰 جرّب الأدوات</a></div></div>
+<div class="s-shield"><svg viewBox="0 0 200 230" role="img" aria-label="درع"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e5b84f"/><stop offset="1" stop-color="#b8862b"/></linearGradient><linearGradient id="g2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2f52"/><stop offset="1" stop-color="#0a1220"/></linearGradient></defs><path d="M100 8 182 40v66c0 52-34 91-82 116C52 197 18 158 18 106V40z" fill="url(#g1)"/><path d="M100 22 168 49v57c0 43-27 76-68 98-41-22-68-55-68-98V49z" fill="url(#g2)"/><path d="M68 112l24 25 42-52" fill="none" stroke="url(#g1)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 </section>
 
-<div id="apk" hidden><div class="card" style="display:flex;align-items:center;gap:12px;border-color:var(--gd)"><div style="width:52px;height:52px;border-radius:14px;background:var(--gd);display:grid;place-items:center;font-size:1.6rem;flex:none">🛡️</div><div style="flex:1"><b style="color:var(--tx)">حمّل التطبيق (أندرويد)</b><br><small id="apks" style="color:var(--mu)">APK</small></div><a class="btn" style="margin:0;padding:10px 18px" href="%D8%AF%D8%B1%D8%B9.apk" download>تحميل</a></div></div>
-<div class="card"><h2>🎣 اختبار التصيد</h2><p>15 رسالة حقيقية الشكل، تحدد فيها نصب ولا آمنة، وتشوف الشرح فوراً.</p></div>
-<div class="card"><h2>🔑 فاحص كلمة السر</h2><p>بيقيس قوة كلمتك على جهازك فقط، من غير ما يتبعت أو يتخزن أي شيء.</p></div>
-<div class="card"><h2>✅ قائمة التأمين ورتبتك</h2><p>علّم على اللي عملته، وارتقِ من مستجد لحد قائد الدرع.</p></div>
-<div class="card"><h2>🚨 دليل الطوارئ</h2><p>اتهكرت؟ اتنصب عليك؟ موبايلك ضاع؟ خطوات واضحة بالترتيب.</p></div>
+<div id="apk" hidden><div class="card" style="display:flex;align-items:center;gap:12px;border-color:var(--ac2)"><div style="width:52px;height:52px;border-radius:14px;background:var(--ac2);display:grid;place-items:center;font-size:1.6rem;flex:none">🛡️</div><div style="flex:1"><b style="color:var(--tx)">حمّل التطبيق (أندرويد)</b><br><small id="apks" style="color:var(--mu)">APK</small></div><a class="btn" style="margin:0;padding:10px 18px" href="%D8%AF%D8%B1%D8%B9.apk" download>تحميل</a></div></div>
 
-<h2 id="tools" style="margin:26px 0 4px">🧰 الأدوات</h2><p class="sub">أدوات مجانية بتشتغل على جهازك، من غير تسجيل.</p>
-<div class="card"><h2>🔗 فاحص الروابط المشبوهة</h2><p class="sub">الصق أي رابط وصلك، وهنقولك فيه علامات نصب ولا لأ. مش بنفتح الرابط.</p><input id="lk" type="text" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا" style="margin-bottom:8px" onkeydown="if(event.key=='Enter')lkScan()"><button class="pri" style="width:100%" onclick="lkScan()">افحص الرابط</button><div id="lo" style="margin-top:10px"></div></div>
-<div class="card"><h2>🔑 فاحص كلمة السر</h2><p class="sub">الفحص على جهازك بس، ولا بيتبعت ولا بيتخزن أي حاجة. جرّب كلمة شبه كلمتك، مش الحقيقية.</p><input id="p" type="password" autocomplete="off" placeholder="اكتب كلمة سر للتجربة" oninput="chk()"><label style="display:block;margin-top:6px"><input type="checkbox" onchange="$('#p').type=this.checked?'text':'password'"> إظهار</label><div class="bar"><i id="b"></i></div><div id="o"></div></div>
-<div class="card"><h2>إزاي تبدأ</h2>
-<ol class="steps"><li>افتح التطبيق من الزرار فوق</li><li>جرّب اختبار التصيد وشوف نتيجتك</li><li>علّم على قائمة التأمين وارفع رتبتك</li></ol></div>
+<section class="s-stats" aria-label="أرقام من البحث">
+<div><b>175</b><small>دولة تأثرت بهجمات إستونيا 2007</small></div>
+<div><b>230 ألف</b><small>مستهلك انقطعت عنهم الكهرباء بأوكرانيا 2015</small></div>
+<div><b>154</b><small>قاعدة في دليل تالين 2.0</small></div>
+<div><b>6</b><small>برامج في الاستراتيجية المصرية 2023–2027</small></div>
+</section>
 
-<div class="card"><h2>من البحث إلى حياتك</h2><p>التطبيق مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية»: الخلاصة إن الحرب السيبرانية مكمّلة للتقليدية، وإن حماية الفضاء السيبراني تبدأ من وعي كل فرد.</p></div>
-
-<div class="card"><h2>صانع التطبيق</h2>
-<p style="margin-bottom:6px"><b style="color:var(--tx)">Eyad Tamer Mamdouh Kamel</b></p>
-<a class="lk" href="https://wa.me/201553803073" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M12 5.5a6.5 6.5 0 0 0-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1 0 12 5.5z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9.6 9.3c.3 2 2.3 4 4.4 4.5l1-1.1-1.4-.8-.7.5c-.8-.3-1.5-1-1.8-1.8l.5-.7-.8-1.4z" fill="#fff"/></svg><b>واتساب</b></a>
-<a class="lk" href="https://www.instagram.com/eyad.z7x?dmpr=dTMxYWZzZ3J0N2Zm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#d6249f"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg><b>إنستجرام</b></a>
-<a class="lk" href="https://www.facebook.com/share/1SkdQxtV8i/" target="_blank" rel="noopener" style="border:0"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.2 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H8.8V13h2.1v6z" fill="#fff"/></svg><b>فيسبوك</b></a>
+<h2 class="s-h" id="features">إيه اللي في درع؟</h2><p class="s-sub">كل اللي محتاجه عشان تحمي حياتك الرقمية في مكان واحد.</p>
+<div class="s-grid">
+<div class="card"><div class="i">🎣</div><h2>اختبار التصيد</h2><p>رسائل حقيقية الشكل، تحدد فيها نصب ولا آمنة، وتشوف الشرح فوراً.</p></div>
+<div class="card"><div class="i">🔑</div><h2>فاحص كلمة السر</h2><p>بيقيس قوة كلمتك على جهازك فقط، ومفيش حاجة بتتبعت.</p></div>
+<div class="card"><div class="i">✅</div><h2>قائمة التأمين والرتب</h2><p>علّم على اللي عملته، وارتقِ من مستجد لحد قائد الدرع.</p></div>
+<div class="card"><div class="i">🚨</div><h2>دليل الطوارئ</h2><p>اتهكرت؟ اتنصب عليك؟ موبايلك ضاع؟ خطوات واضحة بالترتيب.</p></div>
+<div class="card"><div class="i">💬</div><h2>محاكي رسائل التصيد</h2><p>محادثة شبه واتساب تتعلم منها تتصرف قدام نصّاب حقيقي.</p></div>
+<div class="card"><div class="i">🎬</div><h2>عرض البحث</h2><p>شرائح تلخّص البحث، تفتحها وتقدّمها من التطبيق مباشرة.</p></div>
 </div>
 
-<p class="foot">مشروع بحثي — مدرسة شهداء 25 يناير الثانوية العسكرية</p>
+<h2 class="s-h" id="research">من البحث إلى حياتك</h2><p class="s-sub">التطبيق مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية». أهم المحطات:</p>
+<div class="s-tl">
+<div class="e"><b>2007 · إستونيا</b><br>هجمات حجب خدمة ضخمة شلّت مواقع حكومية وبنوك، وبعدها اتأسس مركز الناتو للدفاع السيبراني في تالين.</div>
+<div class="e"><b>2009–2010 · ستوكسنت</b><br>دودة اتنشرت عن طريق USB واستغلت 4 ثغرات «يوم الصفر» وأضرّت بأجهزة طرد مركزي نووية.</div>
+<div class="e"><b>2015 · أوكرانيا</b><br>أول انقطاع كهرباء معروف بسبب هجوم سيبراني، حوالي 230 ألف مستهلك لساعات.</div>
+<div class="e"><b>2017 · دليل تالين 2.0</b><br>154 قاعدة بتشرح إزاي ينطبق القانون الدولي على العمليات السيبرانية.</div>
+<div class="e"><b>مصر</b><br>قانون 175 لسنة 2018 وقانون 151 لسنة 2020 والمجلس الأعلى للأمن السيبراني واستراتيجية 2023–2027.</div>
+</div>
+<div class="card"><h2>الخلاصة</h2><p>الحرب السيبرانية مكمّلة للحرب التقليدية مش بديل عنها، وحماية الفضاء السيبراني تبدأ من وعي كل فرد.</p></div>
+
+<h2 class="s-h">إزاي تبدأ؟</h2>
+<ol class="s-how"><li><b>افتح التطبيق</b><br>من الزرار فوق، ومن غير تسجيل لو حبيت.</li><li><b>جرّب اختبار التصيد</b><br>وشوف نتيجتك وأخطاءك.</li><li><b>أمّن حساباتك</b><br>علّم على قائمة التأمين وارفع رتبتك.</li></ol>
+
+<h2 class="s-h" id="tools">🧰 جرّب الأدوات</h2><p class="s-sub">أدوات مجانية بتشتغل على جهازك، من غير تسجيل.</p>
+<div class="s-grid" style="grid-template-columns:repeat(auto-fit,minmax(290px,1fr))">
+<div class="card"><h2>🔗 فاحص الروابط المشبوهة</h2><p class="sub">الصق أي رابط وصلك، وهنقولك فيه علامات نصب ولا لأ. مش بنفتح الرابط.</p><input id="lk" type="text" inputmode="url" autocomplete="off" placeholder="الصق الرابط هنا" style="margin-bottom:8px" onkeydown="if(event.key=='Enter')lkScan()"><button class="pri" style="width:100%" onclick="lkScan()">افحص الرابط</button><div id="lo" style="margin-top:10px"></div></div>
+<div class="card"><h2>🔑 فاحص كلمة السر</h2><p class="sub">الفحص على جهازك بس. جرّب كلمة شبه كلمتك، مش الحقيقية.</p><input id="p" type="password" autocomplete="off" placeholder="اكتب كلمة سر للتجربة" oninput="chk()"><label style="display:block;margin-top:6px"><input type="checkbox" onchange="$('#p').type=this.checked?'text':'password'"> إظهار</label><div class="bar"><i id="b"></i></div><div id="o"></div></div>
+</div>
+
+<h2 class="s-h">أسئلة شائعة</h2>
+<div class="s-faq">
+<details><summary><b>هل التطبيق مجاني؟</b></summary><p class="sub">أيوه، مجاني بالكامل ومن غير إعلانات.</p></details>
+<details><summary><b>بياناتي بتتبعت لحد؟</b></summary><p class="sub">الفحوصات بتتم على جهازك. وفي التطبيق صفحة سياسة الخصوصية بتشرح بالظبط اللي بيتحفظ.</p></details>
+<details><summary><b>أثبّته إزاي؟</b></summary><p class="sub">اضغط «افتح التطبيق» وهتلاقي خطوات التثبيت على أندرويد وآيفون.</p></details>
+<details><summary><b>لازم إنترنت؟</b></summary><p class="sub">بعد أول فتح، أغلب التطبيق بيشتغل أوفلاين. لوحة المتصدرين بس محتاجة نت.</p></details>
+</div>
+
+<h2 class="s-h">صانع التطبيق</h2>
+<div class="card s-dev"><div style="flex:1;min-width:200px"><b style="color:var(--tx);font-size:1.1rem">Eyad Tamer Mamdouh Kamel</b><p class="sub" style="margin:4px 0 0">طالب بمدرسة شهداء 25 يناير الثانوية العسكرية</p></div>
+<div style="flex:1;min-width:220px">
+<a class="lk" href="https://wa.me/201553803073" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M12 5.5a6.5 6.5 0 0 0-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1 0 12 5.5z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9.6 9.3c.3 2 2.3 4 4.4 4.5l1-1.1-1.4-.8-.7.5c-.8-.3-1.5-1-1.8-1.8l.5-.7-.8-1.4z" fill="#fff"/></svg><b>واتساب</b></a>
+<a class="lk" href="https://www.instagram.com/eyad.z7x?dmpr=dTMxYWZzZ3J0N2Zm" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#d6249f"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg><b>إنستجرام</b></a>
+<a class="lk" href="https://www.facebook.com/share/1SkdQxtV8i/" target="_blank" rel="noopener" style="border:0"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.2 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H8.8V13h2.1v6z" fill="#fff"/></svg><b>فيسبوك</b></a></div></div>
 </main>
+<footer class="s-foot">مشروع بحثي — مدرسة شهداء 25 يناير الثانوية العسكرية</footer>
+
 <div id="ov" hidden role="dialog" aria-modal="true" aria-label="تحميل التطبيق"><div class="box"><h2>حمّل «درع» على موبايلك</h2><p style="color:var(--mu);margin:0 0 8px">درع تطبيق ويب، يتثبّت على شاشتك زي أي تطبيق وبعدها تفتحه بضغطة:</p><p style="margin:4px 0"><b>أندرويد:</b> القائمة ⋮ ثم «إضافة إلى الشاشة الرئيسية».</p><p style="margin:4px 0"><b>آيفون:</b> زرار المشاركة ثم «إضافة إلى الشاشة الرئيسية».</p><button id="ib" class="btn" style="width:100%;border:0;margin:10px 0 0" hidden onclick="instNow()">📲 ثبّت التطبيق الآن</button><div style="display:flex;gap:8px;margin-top:14px"><a class="btn" style="flex:1;text-align:center;margin:0" href="app.html" target="_blank" rel="noopener">افتح التطبيق الآن</a><button onclick="document.getElementById('ov').hidden=true">إغلاق</button></div></div></div>
-<script>let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("ib").hidden=false});function instNow(){if(dp)dp.prompt()}if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{})</script>
-<script>fetch("%D8%AF%D8%B1%D8%B9.apk",{method:"HEAD"}).then(r=>{if(!r.ok)return;const n=+r.headers.get("content-length");if(n)document.getElementById("apks").textContent="APK · "+(n/1048576).toFixed(1)+" ميجا";document.getElementById("apk").hidden=false}).catch(()=>{})</script>
 <script>
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+{const t=store.get("th",null);if(t)document.documentElement.dataset.theme=t}
+function dark(){const t=document.documentElement.dataset.theme;return t?t=="dark":matchMedia("(prefers-color-scheme: dark)").matches}
+function thb(){const b=document.getElementById("th");b.textContent=dark()?"☀️":"🌙";b.setAttribute("aria-label",dark()?"الوضع النهاري":"الوضع الليلي")}
+function togTh(){const t=dark()?"light":"dark";document.documentElement.dataset.theme=t;store.set("th",t);thb()}
+thb();
+let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;document.getElementById("ib").hidden=false});
+function instNow(){if(dp)dp.prompt()}
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+fetch("%D8%AF%D8%B1%D8%B9.apk",{method:"HEAD"}).then(r=>{if(!r.ok)return;const n=+r.headers.get("content-length");if(n)document.getElementById("apks").textContent="APK · "+(n/1048576).toFixed(1)+" ميجا";document.getElementById("apk").hidden=false}).catch(()=>{});
 const $=s=>document.querySelector(s);function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+
 function strength(p){if(!p)return null;let s=0;const l=p.length;
 if(l>=8)s++;if(l>=12)s++;if(l>=16)s++;
 if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
@@ -88,48 +130,6 @@ if(!/[^A-Za-z0-9]/.test(p))tips.push("أضف رمز زي ! أو #.");
 if(l<16)tips.push("جملة طويلة من كلمات عشوائية أقوى من كلمة قصيرة معقدة.");
 s=Math.max(0,Math.min(s,6));const lv=s<=2?["ضعيفة","var(--bad)"]:s<=4?["متوسطة","var(--ac2)"]:["قوية","var(--ok)"];
 return{s,lv,tips}}
-const IC={wa:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25D366"/><path d="M12 5.5a6.5 6.5 0 0 0-5.6 9.8L5.5 18.5l3.3-.9A6.5 6.5 0 1 0 12 5.5z" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M9.6 9.3c.3 2 2.3 4 4.4 4.5l1-1.1-1.4-.8-.7.5c-.8-.3-1.5-1-1.8-1.8l.5-.7-.8-1.4z" fill="#fff"/></svg>',ig:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><rect width="24" height="24" rx="7" fill="#d6249f"/><rect x="5" y="5" width="14" height="14" rx="4" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="12" cy="12" r="3.3" fill="none" stroke="#fff" stroke-width="1.8"/><circle cx="16.3" cy="7.7" r="1" fill="#fff"/></svg>',fb:'<svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#1877F2"/><path d="M13.2 19v-6h2l.4-2.4h-2.4V9.3c0-.7.3-1.2 1.3-1.2h1.2V6c-.2 0-1-.1-1.8-.1-1.8 0-3 1.1-3 3.1v1.6H8.8V13h2.1v6z" fill="#fff"/></svg>'};
-const LINKS=[["wa","واتساب","راسلني مباشرة","https://wa.me/201553803073"],["ig","إنستجرام","eyad.z7x","https://www.instagram.com/eyad.z7x?dmpr=dTMxYWZzZ3J0N2Zm"],["fb","فيسبوك","صفحتي الشخصية","https://www.facebook.com/share/1SkdQxtV8i/"]];
-function about(){$("#app").innerHTML=`<h1>👤 عن المطوّر</h1><p class="sub">صانع تطبيق «درع».</p><div class="card" style="text-align:center"><div style="font-size:2.4rem">🛡️</div><h2 style="margin:.3rem 0">Eyad Tamer Mamdouh Kamel</h2><p class="sub" style="margin:0">طالب بمدرسة شهداء 25 يناير الثانوية العسكرية<br>مادة التربية العسكرية 2026 / 2027</p></div><div class="card"><h2>تواصل معي</h2>${LINKS.map(([k,n,d,u])=>`<a href="${u}" target="_blank" rel="noopener" style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--bd);color:var(--tx);text-decoration:none">${IC[k]}<span><b>${n}</b><br><small style="color:var(--mu)">${d}</small></span></a>`).join("")}</div>${fbHtml()}<div class="card"><button style="width:100%" onclick="go('policy')">📄 سياسة الخصوصية وشروط الاستخدام</button></div><div class="card"><h2>شارك التطبيق</h2><p class="sub">كل شخص بيتعلم يكتشف النصب بيحمي نفسه ومن حواليه.</p><button class="pri" onclick="shr()">مشاركة «درع»</button><p id="shm" class="sub"></p></div><div class="src">تطبيق مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية».</div>`}
-{const t=store.get("th",null);if(t)document.documentElement.dataset.theme=t}
-function dark(){const t=document.documentElement.dataset.theme;return t?t=="dark":matchMedia("(prefers-color-scheme: dark)").matches}
-function thb(){const b=$("#th");b.textContent=dark()?"☀️":"🌙";b.setAttribute("aria-label",dark()?"الوضع النهاري":"الوضع الليلي")}
-function togTh(){const t=dark()?"light":"dark";document.documentElement.dataset.theme=t;store.set("th",t);thb()}
-let fbR=0;
-function fbHtml(){const L=store.get("fb",[]);return `<div class="card"><h2>رأيك يهمنا</h2><p class="sub">قيّم التطبيق واكتب ملاحظتك. ${WA_NUM?"رأيك بيوصل لصاحب التطبيق مباشرة.":"التعليقات بتتحفظ على جهازك."}</p><div id="st" role="radiogroup" aria-label="التقييم">${[1,2,3,4,5].map(i=>`<button role="radio" aria-label="${i} نجوم" onclick="stR(${i})" style="border:0;background:none;font-size:1.9rem;padding:2px 4px;color:var(--ac2)">${i<=fbR?"★":"☆"}</button>`).join("")}</div><textarea id="fc" rows="3" maxlength="300" placeholder="اكتب تعليقك هنا" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)"></textarea><div class="row" style="margin-top:8px"><button class="pri" onclick="fbSend()">إرسال</button></div><p id="fm" class="sub"></p>${L.map(x=>`<div class="msg"><b style="color:var(--ac2)">${"★".repeat(x.r)}${"☆".repeat(5-x.r)}</b><br>${esc(x.t)}</div>`).join("")}</div>`}
-function stR(n){fbR=n;document.querySelectorAll("#st button").forEach((b,i)=>b.textContent=i<n?"★":"☆")}
-function fbSend(){if(!fbR){$("#fm").textContent="اختار عدد النجوم الأول.";return}const t=$("#fc").value.trim();const L=store.get("fb",[]);L.unshift({r:fbR,t:t||"(بدون تعليق)"});store.set("fb",L.slice(0,20));if(WA_NUM){window.open("https://wa.me/"+WA_NUM+"?text="+encodeURIComponent("رأيي في تطبيق درع:\n"+fbR+"/5 ★\n"+(t||"")),"_blank")}fbR=0;about();$("#fm").textContent="شكراً على رأيك."}
-function reg(){$("#app").innerHTML=`<div style="text-align:center;padding-top:12px"><div style="font-size:3rem">🛡️</div><h1>درع</h1><p class="sub">حماية حياتك الرقمية في مكان واحد: اختبار تصيد، فحص كلمات السر، قائمة تأمين ودليل طوارئ.</p></div><div class="card"><button style="width:100%;text-align:right" onclick="go('policy')">❔ أول مرة هنا؟ اقرأ سياسة الخصوصية والشروط</button></div><div class="card"><label for="rn">الاسم</label><input id="rn" type="text" autocomplete="name" placeholder="اكتب اسمك" style="direction:rtl;text-align:right;margin:4px 0 12px"><label for="rc">الإيميل أو رقم الموبايل (اختياري)</label><input id="rc" type="text" autocomplete="off" placeholder="name@mail.com أو 01xxxxxxxxx" style="margin:4px 0 12px"><label class="ck" style="border:0"><input id="ra" type="checkbox"><span>موافق على سياسة الخصوصية وشروط الاستخدام</span></label><button class="pri" style="width:100%" onclick="regGo()">ابدأ</button><p id="rm" class="sub"></p><p class="sub">ما فيش كلمة سر هنا. اسمك ونقاطك فقط هيظهروا في لوحة المتصدرين، ولو ما تحبش اختار «افتح من غير تسجيل».</p><button style="width:100%" onclick="regSkip()">افتح من غير تسجيل</button></div>`}
-function regGo(){const n=$("#rn").value.trim();if(!n){$("#rm").textContent="اكتب اسمك الأول.";return}if(!$("#ra").checked){$("#rm").textContent="لازم توافق على السياسة والشروط الأول.";return}store.set("me",{name:n.slice(0,40),contact:$("#rc").value.trim().slice(0,60)});tab="home";render()}
-function regSkip(){store.set("me",{name:"",contact:""});tab="home";render()}
-const PL=[["١) إيه اللي بنجمعه",["الاسم والإيميل وكلمة السر لما تعمل حساب. كلمة السر بتتخزن مشفّرة عند Supabase ومحدش يقدر يقراها.","نتيجة اختبار التصيد، والإجراءات اللي علّمت عليها في قائمة التأمين، ورتبتك.","التقييم والتعليقات اللي بتكتبها، ووضع العرض (ليلي أو نهاري).","كلمة السر اللي بتجرّبها في الفاحص ما بتتخزنش ولا بتتبعت، والفحص بيتم على جهازك.","ما فيش كلمات سر ولا حسابات بنكية ولا صور ولا موقع جغرافي."]],["٢) ليه بنجمعها",["عشان نرحّب بيك باسمك.","عشان نحفظ تقدمك ورتبتك.","عشان تقدر تبعت رأيك لصاحب التطبيق."]],["٣) مين بيشوف إيه",["اسمك ونقاطك بيظهروا لكل المستخدمين في لوحة المتصدرين. الإيميل ما بيظهرش لأي مستخدم، لكن صاحب المشروع يقدر يشوفه من لوحة Supabase، وصاحب التطبيق (الأدمن) بيشوف الأسماء وعدد المستخدمين وآراءهم، وممكن يعدّل النقاط أو يخفي الاسم من اللوحة أو يوقف أو يحذف حساب بيخالف الشروط.","رأيك (النجوم والتعليق) بيتحفظ عند صاحب التطبيق ويقدر يقراه.","التطبيق مستضاف على GitHub Pages، والبيانات على Supabase، وممكن يسجّلوا زيارات عادية حسب سياساتهم.","مفيش إعلانات ومفيش بيع بيانات."]],["٤) مدة الاحتفاظ وإزاي تمسح",["حسابك وبياناتك بتفضل محفوظة طول ما حسابك موجود. لو عايز تحذف حسابك واسمك ونقاطك، كلّم صاحب التطبيق على واتساب.","تقدر تمسحها دلوقتي بالزرار اللي تحت، أو من إعدادات المتصفح."]],["٥) حقوقك",["من حقك تعرف البيانات المحفوظة (كلها ظاهرة جوه التطبيق) وتمسحها وتوقف الاستخدام في أي وقت.","لو بعتّ رأيك على واتساب وعايز تحذفه، كلّم صاحب التطبيق وهيمسحه."]],["٦) الصغار",["التطبيق مش بيجمع بيانات حساسة من أي مستخدم، ويفضّل إن ولي الأمر يتابع استخدام الصغار."]],["٧) شروط الاستخدام",["التطبيق مجاني وللتوعية والتعليم، والاستخدام شخصي.","المحتوى مبني على بحث «الحروب السيبرانية كبديل للحروب التقليدية» وعلى وقائع منشورة، وهو إرشادي ومش بديل لمتخصص أمن معلومات.","فاحص كلمة السر وقائمة التأمين تقديرات تقريبية ومش ضمان للحماية.","في حالات الاحتيال المالي كلّم البنك والجهات المختصة فوراً، ودليل الطوارئ مجرد خطوات أولية.","ممنوع استخدام التطبيق أو محتواه في أي إساءة أو اختراق للغير.","التطبيق بيتقدّم «زي ما هو» من غير ضمان إنه هيشتغل من غير انقطاع.","استخدامك للتطبيق معناه موافقتك على الشروط دي."]],["٨) تغييرات على الصفحة",["لو حصل تغيير، بنحدّث التاريخ اللي تحت، والتغيير بيسري من يوم النشر."]]];
-function policy(){$("#app").innerHTML=`<button onclick="go('home')">← رجوع</button><h1 style="margin-top:12px">سياسة الخصوصية وشروط الاستخدام</h1><p class="sub">الصفحة دي بتقولك بالظبط إيه البيانات اللي التطبيق بيحفظها، وليه، ومين بيشوفها، وإزاي تمسحها.</p>${PL.map(([h,l])=>`<div class="card"><h2>${h}</h2><ul style="padding-right:20px;margin:0">${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("")}<div class="card"><button id="wb" style="width:100%" onclick="wipe()">🗑️ امسح بياناتي من الجهاز</button></div><a class="pri" style="display:block;text-align:center;text-decoration:none;padding:12px;border-radius:10px" href="https://wa.me/201553803073" target="_blank" rel="noopener">تواصل مع صاحب التطبيق على واتساب</a><p class="sub" style="margin-top:14px">آخر تحديث: ١٣ ديسمبر ٢٠٢٦ — واتساب: 01553803073</p>`}
-let wp=false;
-function wipe(){if(!wp){wp=true;$("#wb").textContent="اضغط تاني للتأكيد: هيتمسح كل شيء";return}['me','best','ck','fb','th','xp','st','stk','dly','uid','sess'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});document.documentElement.removeAttribute("data-theme");wp=false;qi=0;qs=0;newRound();tab="home";render()}
-const CLOUD={url:'https://ooygrapwoqxgeipifipu.supabase.co',key:'sb_publishable_i8p97x6G8yMjDsQs8e-A6w_8EDlOVGN'};
-function day(){return Math.floor(Date.now()/864e5)}
-function stkN(){const s=store.get('stk',{last:0,n:0});return s.last>=day()-1?s.n:0}
-function uid(){let u=store.get('uid',null);if(!u){u=Math.random().toString(36).slice(2)+Date.now().toString(36);store.set('uid',u)}return u}
-function addXp(n){store.set('xp',store.get('xp',0)+n);lbSend()}
-function rec(q,ok){const st=store.get('st',{r:0,w:0,q:{}});ok?st.r++:st.w++;const o=st.q[q.id]||{r:0,w:0};ok?o.r++:o.w++;st.q[q.id]=o;store.set('st',st)}
-async function lbTop(){if(CLOUD.url){try{const r=await fetch(CLOUD.url+'/rest/v1/scores?select=name,xp&order=xp.desc&limit=20',{headers:{apikey:CLOUD.key}});if(r.ok)return{cloud:true,rows:await r.json()}}catch(e){}}const xp=store.get('xp',0),me=store.get('me',null)||{};return{cloud:false,rows:xp?[{name:me.name||'أنت',xp}]:[]}}
-async function lbSend(){if(!CLOUD.url)return;try{const me=store.get('me',null)||{};await fetch(CLOUD.url+'/rest/v1/scores?on_conflict=uid',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({uid:uid(),name:(me.name||'مجهول').slice(0,40),xp:store.get('xp',0)})})}catch(e){}}
-let DQ=[],di=0,ds=0,dans=false;
-function daily(){const d=day(),s=store.get('dly',null);
-if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='card'><p class='big'>${s.s}/3</p><p>خلّصت تحدي النهارده. السلسلة: <b>${stkN()}</b> يوم. ارجع بكرة لتحدي جديد.</p><button onclick="go('board')">شوف تقدمك</button></div>`;return}
-if(!DQ.length||DQ.d!=d){DQ=[0,1,2].map(k=>ALL[(d*5+k*4)%ALL.length]);DQ.d=d;di=0;ds=0}
-dans=false;const q=DQ[di];
-$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من 3</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
-function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==2?'أنهِ التحدي':'التالي'}</button></div>`}
-function dNext(){di++;if(di>=3){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==3)addXp(10);store.set('dly',{d,s:ds})}daily()}
-function board(){const xp=store.get('xp',0),st=store.get('st',{r:0,w:0,q:{}}),tot=st.r+st.w,acc=tot?Math.round(st.r/tot*100):0;
-const hard=Object.entries(st.q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
-$('#app').innerHTML=`<h1>🏆 التقدم</h1><div class='card'><h2>لوحة المتصدرين</h2><div id='lb' class='sub'>جاري التحميل…</div></div><div class='card'><h2>إحصائياتك</h2><p>نقاطك: <b>${xp}</b> · السلسلة: <b>${stkN()}</b> يوم</p><p>الأسئلة: ${tot} · الصحيح ${acc}%</p><div class='bar'><i style='width:${acc}%;background:var(--ok)'></i></div>${hard.length?`<h2 style='margin-top:12px'>أكتر أسئلة غلطت فيها</h2><ul style='padding-right:20px;margin:0'>${hard.map(([k,v])=>`<li>${esc(ALL[k].m.slice(0,60))}… (${v.w} مرة)</li>`).join('')}</ul>`:`<p class='sub'>جاوب على أسئلة عشان تظهر إحصائياتك.</p>`}</div>`;
-lbTop().then(r=>{$('#lb').innerHTML=r.rows.length?r.rows.map((x,i)=>`<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(x.name||'مجهول')}</span><b>${x.xp}</b></div>`).join('')+(r.cloud?'':`<p class='sub'>دلوقتي بتظهر نتيجتك أنت بس. اللوحة الجماعية بتشتغل بعد النشر على استضافة مع قاعدة بيانات.</p>`):'ابدأ الاختبار أو التحدي اليومي لتظهر هنا.'})}
-let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
-function inst(){if(dip){dip.prompt()}else{$('#im').textContent='من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».'}}
-function shr(){const u="https://dr3-app.github.io/shield-app/";if(navigator.share){navigator.share({title:"درع — أمانك الرقمي",url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(u);$("#shm").textContent="تم نسخ الرابط."}catch(e){$("#shm").textContent="انسخ الرابط من شريط العنوان."}}}
-function rep(){const t=`تقرير جاهزية «درع»\nالرتبة: ${rank()}\nالنقاط: ${pts()}/100\nاختبار التصيد: ${store.get("best",0)}/${Q.length}\nإجراءات التأمين: ${store.get("ck",[]).length}/${CK.length}`;$("#rp").textContent=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}}
 function chk(){const r=strength($("#p").value),b=$("#b");
 if(!r){b.style.width="0";$("#o").innerHTML="";return}
 b.style.width=(r.s/6*100)+"%";b.style.background=r.lv[1];
@@ -165,6 +165,6 @@ const br=BRANDS.find(b=>toks.indexOf(b)>=0&&lab!==b);if(br)add(3,'اسم الم�
 const lv=s>=4?['wrong','🔴 خطر: ما تفتحوش ولا تدخّل بيانات فيه']:s>=2?['','🟠 مشبوه: افتحه بحذر']:['good','🟢 مفيش علامات خطر واضحة'];
 const q=encodeURIComponent(u.href);
 o.innerHTML=`<div class='res ${lv[0]}' ${lv[0]?'':"style='border:1px solid var(--ac2)'"}><b>${lv[1]}</b><p style='margin:6px 0 0'>الموقع: <bdi dir='ltr'>${esc(h)}</bdi></p>${R.length?`<ul style='padding-right:20px;margin:6px 0 0'>${R.map(x=>`<li>${x}</li>`).join('')}</ul>`:''}<p class='sub' style='margin:8px 0 0'>ده فحص للشكل بس، مش ضمان أمان. روابط جديدة ممكن تكون خطيرة من غير علامات ظاهرة. أي رابط بيطلب كلمة سر أو كود تحقق أو فلوس يبقى نصب لحد ما تتأكد من مصدر رسمي.</p></div><p class='sub' style='margin:10px 0 4px'>فحص أعمق (بيفتح موقع خارجي):</p><div class='row'><a class='pri' style='text-align:center;text-decoration:none;padding:10px;border-radius:10px' target='_blank' rel='noopener noreferrer' href='https://www.virustotal.com/gui/search/${q}'>VirusTotal</a><a style='text-align:center;text-decoration:none;padding:10px;border-radius:10px;border:1px solid var(--bd);color:var(--tx)' target='_blank' rel='noopener noreferrer' href='https://transparencyreport.google.com/safe-browsing/search?url=${q}'>Google Safe Browsing</a></div>`}
+
 </script>
-</body>
-</html>
+</body></html>
