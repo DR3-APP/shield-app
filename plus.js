@@ -49,7 +49,7 @@ P.leak = async function () {
 /* ---------- 2) فصلي ---------- */
 const norm = c => String(c || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').slice(0, 20);
 const rpc = (fn, b) => api('/rest/v1/rpc/' + fn, { m: 'POST', b: b || {} });
-const cerr = r => r.s == 404 ? 'الميزة دي محتاجة الأدمن يشغّل setup10.sql في Supabase.' : (r.j && /bad_code/.test(r.j.message || '')) ? 'الكود لازم يكون 2 إلى 20 حرف إنجليزي أو رقم أو - أو _.' : 'تعذّر الاتصال، جرّب تاني.';
+const cerr = r => r.s == 404 ? 'الميزة دي محتاجة الأدمن يشغّل setup10.sql وsetup11.sql في Supabase.' : (r.j && /unknown_code/.test(r.j.message || '')) ? 'الكود ده مش صحيح أو موقوف. اطلب الكود من صاحب التطبيق.' : (r.j && /bad_code/.test(r.j.message || '')) ? 'الكود لازم يكون 2 إلى 20 حرف إنجليزي أو رقم أو - أو _.' : 'تعذّر الاتصال، جرّب تاني.';
 function clsHtml() {
   const c = store.get('cls', null);
   return `<div class="card" id="clc"><h2>👥 فصلي</h2>${c
