@@ -31,10 +31,10 @@ C.draw = function () {
   document.querySelectorAll('#xclt button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v == C.v));
   const f = document.getElementById('xclf'); if (f) f.hidden = C.v != 'codes';
   if (C.v == 'rank') {
-    b.innerHTML = C.R.length ? C.R.map((x, i) => `<button class="msg" style="display:flex;width:100%;gap:8px;align-items:center;text-align:right;opacity:${x.active ? 1 : .6}" data-c="${E(x.code)}" onclick="CLSADM.mem(this.dataset.c)"><span style="width:28px">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><span style="flex:1"><b dir="ltr">${E(x.code)}</b> <small style="color:var(--mu)">${E(x.label || '')}</small><br><small style="color:var(--mu)">${E(x.members)} عضو · إجمالي ${E(x.total_xp)} XP</small></span><b title="متوسط النقاط">${E(x.avg_xp)}</b></button>`).join('') + '<p class="sub">الرقم على الشمال = متوسط نقاط الفصل. اضغط على أي فصل تشوف أعضاءه.</p>' : '<p class="sub">لسه مفيش فصول.</p>';
+    b.innerHTML = C.R.length ? C.R.map((x, i) => `<button class="msg" style="display:flex;width:100%;gap:8px;align-items:center;text-align:right;opacity:${x.active ? 1 : .6}" data-c="${E(x.code)}" onclick="CLSADM.mem(this.dataset.c)"><span style="width:28px">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><span style="flex:1"><b dir="ltr">${E(x.code)}</b> <small style="color:var(--mu)">${E(x.label || '')}</small><br><small style="color:var(--mu)">${E(x.members)} عضو · إجمالي ${E(x.total_xp)} XP</small></span><b title="متوسط النقاط">${E(x.avg_xp)}</b></button>`).join('') + '<p class="sub">الرقم على الشمال = متوسط نقاط الفصل. اضغط على أي فصل تشوف أعضاءه.</p>' : '<div class="es"><span class="i">🏁</span>لسه مفيش فصول.</div>';
     return;
   }
-  b.innerHTML = C.L.length ? C.L.map(row).join('') : '<p class="sub">لسه مفيش أكواد.</p>';
+  b.innerHTML = C.L.length ? C.L.map(row).join('') : '<div class="es"><span class="i">🎓</span>لسه مفيش أكواد. ولّد أول كود من فوق.</div>';
 };
 C.load = async function () {
   const [r, q] = await Promise.all([rpc('admin_list_class_codes'), rpc('admin_class_board')]), m = document.getElementById('xclsm');
@@ -44,11 +44,13 @@ C.load = async function () {
   C.draw();
 };
 C.view = function (v) { C.v = v; const m = document.getElementById('xclsm'); if (m) m.textContent = ''; if (v == 'rank') C.load(); else C.draw() };
+C.cpl = function () { const t = (C.ML || []).map((x, i) => (i + 1) + '. ' + (x.name || 'مجهول') + ' - ' + x.xp).join('\n'); try { navigator.clipboard.writeText('فصل ' + C.MC + '\n' + t).then(() => X.toast('اتنسخت القائمة ✅')) } catch (e) { X.toast('تعذّر النسخ') } };
 C.mem = async function (c) {
+  C.MC = c; C.ML = [];
   X.modal(`<h2>👥 أعضاء <bdi dir="ltr">${E(c)}</bdi></h2><div id="xclm">جاري التحميل…</div><button style="width:100%;margin-top:10px" onclick="X.close()">إغلاق</button>`);
   const r = await rpc('admin_class_members', { p_code: c }), b = document.getElementById('xclm'); if (!b) return;
   if (!r.ok || !Array.isArray(r.j)) { b.textContent = r.s == 404 ? 'شغّل setup12.sql في Supabase الأول.' : er(r); return }
-  b.innerHTML = r.j.length ? r.j.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${E(x.name || 'مجهول')}${x.hidden ? ' <small style="color:var(--mu)">(مخفي)</small>' : ''}${x.banned ? ' <small style="color:var(--bad)">(محظور)</small>' : ''}</span><b>${E(x.xp)}</b></div>`).join('') + `<p class="sub" style="margin-top:8px">${r.j.length} عضو</p>` : '<p class="sub">لسه محدش انضم للكود ده.</p>';
+  C.ML = r.j; b.innerHTML = r.j.length ? r.j.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${E(x.name || 'مجهول')}${x.hidden ? ' <small style="color:var(--mu)">(مخفي)</small>' : ''}${x.banned ? ' <small style="color:var(--bad)">(محظور)</small>' : ''}</span><b>${E(x.xp)}</b></div>`).join('') + `<p class="sub" style="margin-top:8px">${r.j.length} عضو · <button style="padding:4px 10px" onclick="CLSADM.cpl()">📋 انسخ القائمة</button></p>` : '<div class="es"><span class="i">👥</span>لسه محدش انضم للكود ده.</div>';
 };
 C.create = async function () {
   const lab = document.getElementById('xcln').value.trim(), cd = document.getElementById('xclc').value.trim(), m = document.getElementById('xclsm');
