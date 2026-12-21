@@ -18,7 +18,7 @@ const SCAMS = [
   { ic: '📵', t: 'اختطاف الشريحة (SIM swap)', how: 'المحتال بيقنع شركة الاتصالات أو بيستغل بيانات عنك عشان ينقل رقمك لشريحة معاه، وبكده يستلم أكواد التحقق.', sg: ['الشبكة اختفت فجأة من غير سبب', 'رسائل «تم تغيير شريحتك»', 'محاولات دخول على حساباتك'], dt: 'كلّم شركة المحمول فوراً من رقم تاني، غيّر كلمات سر الإيميل والبنك، وفعّل التحقق بخطوتين بتطبيق مصادقة بدل الرسائل لو متاح.' }
 ];
 L.add('scams', { ord: 5, ic: '🇪🇬', t: 'نصب مصري شائع', d: 'مكالمات البنك، المحافظ، السوق الإلكتروني، QR، والشريحة', fn: b => {
-  b.innerHTML = `<h1>🇪🇬 نصب مصري شائع</h1><p class="sub">حيل قريبة من حياتنا اليومية. اضغط على أي واحدة.</p><div class="card">${SCAMS.map(s => `<details><summary>${s.ic} ${E(s.t)}</summary><p><b>الحيلة:</b> ${E(s.how)}</p><p style="margin:0"><b>علامات:</b></p><ul style="padding-right:20px;margin:4px 0">${s.sg.map(x => `<li>${E(x)}</li>`).join('')}</ul><div class="lr-me"><b>تعمل إيه؟</b><br>${E(s.dt)}</div></details>`).join('')}</div>
+  b.innerHTML = `<h1>🇪🇬 نصب مصري شائع</h1><p class="sub">حيل قريبة من حياتنا اليومية. اضغط على أي واحدة.</p><div class="card">${SCAMS.map((s, i) => `<details ontoggle="if(this.open)LRN.pt('scams',${i},${SCAMS.length})"><summary>${s.ic} ${E(s.t)}</summary><p><b>الحيلة:</b> ${E(s.how)}</p><p style="margin:0"><b>علامات:</b></p><ul style="padding-right:20px;margin:4px 0">${s.sg.map(x => `<li>${E(x)}</li>`).join('')}</ul><div class="lr-me"><b>تعمل إيه؟</b><br>${E(s.dt)}</div></details>`).join('')}</div>
 <div class="card"><h2>القاعدة الذهبية</h2><p style="margin:0">أي حد بيطلب منك <b>كود</b> أو <b>رقم سري</b> أو <b>فلوس مستعجلة</b>، اقفل وتحقق بنفسك من قناة رسمية.</p></div>
 <div class="src">من البحث: الهندسة الاجتماعية والتصيد من أهم مداخل الاختراق، والعنصر البشري قد يكون نقطة الضعف.</div>`;
 } });
@@ -33,6 +33,7 @@ const ORGCK = ['كل موظف عنده كلمة سر مختلفة وتحقق ب�
 let rl = 'emp';
 L.add('org', { ord: 6, ic: '🏢', t: 'احمي مؤسستك', d: 'نصايح للموظف والمسؤول والقائد + تقييم سريع', fn: org });
 function org(b) {
+  L.pt('org', rl, 3);
   const d = store.get('org', []), n = d.length;
   b.innerHTML = `<h1>🏢 احمي مؤسستك</h1><p class="sub">البحث بيقول إن الدفاع الوطني خط الحماية الأول، وده بيبدأ من كل جهة وكل فرد.</p>
 <div class="lr-tabs">${Object.keys(ROLES).map(k => `<button aria-pressed="${k == rl}" onclick="LRN.orl('${k}')">${ROLES[k][0]}</button>`).join('')}</div>
@@ -45,7 +46,7 @@ L.orl = k => { rl = k; L.draw() };
 L.ock = (i, v) => { let d = store.get('org', []).filter(x => x !== i); if (v) d.push(i); store.set('org', d); L.draw() };
 
 /* ---------- 3) حقوقك والتبليغ ---------- */
-L.add('rights', { ord: 7, ic: '📞', t: 'حقوقك والتبليغ', d: 'القانون المصري، وإزاي تبلّغ وتحفظ الأدلة', fn: b => {
+L.add('rights', { read: true, ord: 7, ic: '📞', t: 'حقوقك والتبليغ', d: 'القانون المصري، وإزاي تبلّغ وتحفظ الأدلة', fn: b => {
   b.innerHTML = `<h1>📞 حقوقك والتبليغ</h1><p class="sub">لو اتنصب عليك أو اتبتزيت أو حسابك اتهكر.</p>
 <div class="card"><h2>الإطار القانوني في مصر</h2><ul style="padding-right:20px;margin:0">
 <li><b>المادة 31 من دستور 2014:</b> أمن الفضاء المعلوماتي جزء أساسي من الاقتصاد والأمن القومي.</li>
@@ -95,6 +96,7 @@ function research(b) {
 <div class="src">الاستنتاج الأساسي: الحرب السيبرانية ساحة صراع تكميلية لا بديلة.</div>`; return;
   }
   if (R.i >= R.q.length) {
+    L.done('research');
     b.innerHTML = `<div class="card"><h2>نتيجتك</h2><p class="big">${R.s}/${R.q.length}</p><p>${R.s >= 5 ? 'ممتاز! فاهم البحث كويس.' : R.s >= 3 ? 'كويس. راجع الملخص وارجع جرّب.' : 'راجع الملخص فوق وحاول تاني.'}</p><div class="row"><button class="pri" onclick="LRN.rqR()">اختبار جديد</button><button onclick="LRN.rqB()">رجوع للملخص</button></div></div>`; return;
   }
   const it = R.q[R.i];

@@ -19,6 +19,10 @@ L.redraw = id => { if (tab === 'learn' && L.cur === id) L.draw() };
 L.later = (fn, ms) => { L.tm.push(setTimeout(fn, ms)) };
 // مكافأة مرة واحدة في اليوم لكل مفتاح
 L.once = k => { const s = store.get('lrn', {}); if (s[k] === day()) return false; s[k] = day(); store.set('lrn', s); return true };
+// اكتمال القسم: بيتسجّل بس لما المستخدم يعمل النشاط فعلاً (مش بمجرد الفتح)
+L.done = id => { const d = store.get('lrc', []); if (!d.includes(id)) { d.push(id); store.set('lrc', d) } };
+// تقدّم جزئي: القسم بيكتمل لما تتسجّل total مفاتيح مختلفة
+L.pt = (id, key, total) => { const p = store.get('lrp', {}), a = p[id] || []; if (!a.includes(key)) { a.push(key); p[id] = a; store.set('lrp', p) } if (a.length >= total) L.done(id) };
 L.reward = (k, n) => { if (!L.once(k)) return false; try { addXp(n) } catch (e) { } return true };
 
 /* ---------- 1) الإطار ---------- */
@@ -58,7 +62,7 @@ L.draw = function () {
   const s = L.S.find(x => x.id === L.cur), A = $('#app');
   if (!A) return;
   if (!s) {
-    const seen = store.get('lrd', []);
+    const seen = store.get('lrc', []);
     A.innerHTML = `<h1>🎓 تعلّم</h1><p class="sub">من الورق للتطبيق: كل قسم هنا مبني على البحث «الحروب السيبرانية كبديل للحروب التقليدية». جرّب، العب، وافهم.</p>
 <div class="card"><p style="margin:0">فتحت <b>${seen.filter(i => L.S.some(s => s.id === i)).length}</b> من <b>${L.S.length}</b> قسم</p><div class="bar"><i style="width:${Math.round(seen.filter(i => L.S.some(s => s.id === i)).length / Math.max(1, L.S.length) * 100)}%;background:var(--ac2)"></i></div></div>
 ${L.S.map(s => `<button class="lr-item" onclick="LRN.open('${s.id}')"><span class="i">${s.ic}</span><span><b>${E(s.t)}</b><br><small>${E(s.d)}</small></span>${seen.includes(s.id) ? '<span class="ck">✓</span>' : ''}</button>`).join('')}
@@ -67,9 +71,10 @@ ${L.S.map(s => `<button class="lr-item" onclick="LRN.open('${s.id}')"><span clas
   }
   A.innerHTML = `<button onclick="LRN.home()">← رجوع لتعلّم</button><div id="lrb" style="margin-top:10px"></div>`;
   s.fn($('#lrb'));
+  if (s.read && window.IntersectionObserver) { const t = document.querySelector('#lrb .src'); if (t) { const io = new IntersectionObserver(e => { if (e.some(x => x.isIntersecting)) { L.done(s.id); io.disconnect() } }); io.observe(t) } }
 };
 L.open = function (id) {
-  L.clr(); L.cur = id; const seen = store.get('lrd', []); if (!seen.includes(id)) { seen.push(id); store.set('lrd', seen) }
+  L.clr(); L.cur = id;
   L.draw(); scrollTo(0, 0);
 };
 L.home = function () { L.clr(); L.cur = null; L.draw(); scrollTo(0, 0) };
@@ -92,7 +97,7 @@ if (location.hash.slice(1) === 'learn' && sess()) { tab = 'learn'; render() }
 // تنضيف مفاتيح التعلّم عند الخروج
 {
   const _lo = logout;
-  logout = async function () { ['lrn', 'lrd', 'rq', 'org', 'cls'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } }); await _lo() };
+  logout = async function () { ['lrn', 'lrd', 'lrc', 'lrp', 'rq', 'org', 'cls'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } }); await _lo() };
 }
 
 /* ---------- 2) خط زمني للوقائع ---------- */
@@ -143,7 +148,7 @@ function timeline(b) {
 }
 L.tl = i => { tI = i; tA = false; L.draw() };
 L.tlA = (btn, ok) => {
-  if (tA) return; tA = true; const e = EV[tI];
+  if (tA) return; tA = true; const e = EV[tI]; L.pt('timeline', tI, EV.length);
   $('#tlf').innerHTML = `<div class="res ${ok ? 'good' : 'wrong'}"><b>${ok ? 'صح.' : 'مش دقيق. الصح: ' + E(e.q.c)}</b> ${E(e.q.e)}</div>`;
 };
 
@@ -164,7 +169,7 @@ L.add('wc', { ord: 2, ic: '⚖️', t: 'حرب ولا جريمة؟', d: 'صنّ�
 function wc(b) {
   if (!G || G.done) G = { q: shuf(CASES), i: 0, s: 0, a: false, done: false };
   if (G.i >= G.q.length) {
-    G.done = true; const ok = G.s >= 7, got = ok && L.reward('wc', 10);
+    G.done = true; L.done('wc'); const ok = G.s >= 7, got = ok && L.reward('wc', 10);
     b.innerHTML = `<div class="card"><h2>نتيجتك</h2><p class="big">${G.s}/${G.q.length}</p><p>${G.s >= 8 ? 'ممتاز! فرّقت بين الاتنين بدقة.' : G.s >= 6 ? 'كويس. ركّز على الفاعل والغاية.' : 'راجع الفرق: الجريمة = أفراد وعصابات وهدفها مال، والحرب = دولة أو جهة ترعاها وهدفها سياسي أو عسكري.'}</p>${got ? '<p><b>+10 نقط للوحة المتصدرين</b></p>' : ''}<button class="pri" onclick="LRN.wcR()">العب تاني</button></div>
 <div class="src">من البحث: الشكل (2) «الفرق بين الجريمة السيبرانية والحرب السيبرانية»، وفق الاستراتيجية الوطنية للأمن السيبراني.</div>`; return;
   }
@@ -220,7 +225,7 @@ L.bnRun = () => {
     B.msg = '٣) الأجهزة المصابة بتغرق الموقع بالطلبات…'; B.load = Math.min(100, Math.round(tg.length / NEED * 100)); L.redraw('botnet');
   }, t1 + 800);
   L.later(() => {
-    const down = tg.length >= NEED; B.run = false;
+    const down = tg.length >= NEED; B.run = false; L.pt('botnet', down ? 'down' : 'safe', 2);
     B.msg = down ? `<b>❌ الموقع وقع.</b> اتصاب ${tg.length} جهاز والمطلوب ${NEED}. أجهزة قديمة كتير = هجوم ناجح.` : `<b>✅ الهجوم فشل.</b> اتصاب ${tg.length} جهاز بس، أقل من ${NEED}. التحديث قلّل عدد الأجهزة اللي المهاجم يقدر يستخدمها.`;
     L.redraw('botnet');
   }, t1 + 1900);
@@ -281,7 +286,7 @@ function crisis(b) {
   }
   const s = SC[C.k], n = s.n[C.n];
   if (C.n === 'end') {
-    const r = C.s / s.max, got = C.s >= s.pass && L.reward('cs_' + C.k, 10);
+    L.done('crisis'); const r = C.s / s.max, got = C.s >= s.pass && L.reward('cs_' + C.k, 10);
     b.innerHTML = `<div class="card"><h2>${s.ic} نهاية السيناريو</h2><p class="big">${C.s}/${s.max}</p><p>${r >= .85 ? '🟢 قائد أزمة محترف: قراراتك عزلت الضرر وحفظت الأدلة.' : r >= .5 ? '🟠 أداء كويس، بس راجع القرارات اللي خسّرتك نقط.' : '🔴 محتاج مراجعة: جرّب تاني وركّز على العزل والإبلاغ وحفظ الأدلة.'}</p>${got ? '<p><b>+10 نقط للوحة المتصدرين</b></p>' : ''}<div class="row"><button class="pri" onclick="LRN.cs('${C.k}')">جرّب تاني</button><button onclick="LRN.csX()">سيناريو تاني</button></div></div><div class="src">${E(s.link)}</div>`;
     return;
   }

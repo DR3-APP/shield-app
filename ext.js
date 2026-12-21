@@ -45,6 +45,7 @@ home = function () {
     const html = `<div class="hx" id="hx"><div class="hx-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="hxf" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="hx-c"><b>${p}</b><small>من 100</small></div></div>
 <div class="hx-t"><small>رتبتك</small><h2>${E(rank())}</h2><p>${E(need)}</p><div class="hx-chips"><span>🔥 ${stkN()} يوم</span><span>⭐ ${store.get('xp', 0)} XP</span></div></div></div>
 <div class="qa"><button onclick="go('quiz')"><b>🎣</b>تصيد</button><button onclick="go('daily')"><b>🔥</b>التحدي</button><button onclick="go('sos')"><b>🚨</b>طوارئ</button><button onclick="go('learn')"><b>🎓</b>تعلّم</button></div>
+<div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>📸 شارك إنجازك</b><br><small style="color:var(--mu)">بطاقة بصورة جاهزة برتبتك ونقاطك.</small></div><button class="pri" onclick="EXT.card()">اعمل بطاقة</button></div>
 <div class="card tip"><div class="i">💡</div><div><small>نصيحة اليوم</small><p style="margin:2px 0 0">${E(tip)}</p></div></div>`;
     const sub = a.querySelector('.sub');
     if (sub) sub.insertAdjacentHTML('afterend', html); else a.insertAdjacentHTML('afterbegin', html);
@@ -84,6 +85,34 @@ pw = function () {
   try { EX.gen() } catch (e) { }
 };
 
+
+/* ---------- بطاقة المشاركة ---------- */
+EX.card = async function () {
+  try {
+    const me = store.get('me', null) || {}, p = pts(), W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), F = '"Segoe UI",Tahoma,"Noto Naskh Arabic",sans-serif';
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#0a1220'); g.addColorStop(.6, '#14213a'); g.addColorStop(1, '#2b4a82');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const rg = x.createRadialGradient(W * .8, 0, 10, W * .8, 0, 700); rg.addColorStop(0, 'rgba(229,184,79,.3)'); rg.addColorStop(1, 'rgba(229,184,79,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H);
+    x.direction = 'rtl'; x.textAlign = 'center';
+    // درع
+    x.beginPath(); x.moveTo(540, 150); x.lineTo(700, 215); x.lineTo(700, 330); x.quadraticCurveTo(700, 430, 540, 500); x.quadraticCurveTo(380, 430, 380, 330); x.lineTo(380, 215); x.closePath();
+    const sg = x.createLinearGradient(380, 150, 700, 500); sg.addColorStop(0, '#e5b84f'); sg.addColorStop(1, '#b8862b'); x.fillStyle = sg; x.fill();
+    x.strokeStyle = '#0a1220'; x.lineWidth = 26; x.lineCap = 'round'; x.lineJoin = 'round'; x.beginPath(); x.moveTo(485, 330); x.lineTo(525, 372); x.lineTo(600, 280); x.stroke();
+    x.fillStyle = '#e5b84f'; x.font = '800 92px ' + F; x.fillText('درع', 540, 640);
+    x.fillStyle = '#c9d0e0'; x.font = '34px ' + F; x.fillText(me.name ? me.name : 'مستخدم درع', 540, 720);
+    x.fillStyle = '#fff'; x.font = '800 110px ' + F; x.fillText(rank(), 540, 860);
+    x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(190, 920, 700, 26); x.fillStyle = '#e5b84f'; x.fillRect(190, 920, 700 * p / 100, 26);
+    x.fillStyle = '#c9d0e0'; x.font = '36px ' + F; x.fillText('جاهزيتي الأمنية ' + p + '/100  ·  🔥 ' + stkN() + ' يوم  ·  ' + store.get('xp', 0) + ' XP', 540, 1010);
+    x.fillStyle = '#fff'; x.font = '700 44px ' + F; x.fillText('وعيك هو خط دفاعك الأول', 540, 1150);
+    x.fillStyle = '#e5b84f'; x.font = '34px ' + F; x.fillText('dr3-app.github.io/shield-app', 540, 1220);
+    const blob = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([blob], 'dir3-card.png', { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: 'درع', text: 'جرّب تطبيق درع للأمان الرقمي' }); return } catch (e) { if (e && e.name == 'AbortError') return } }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'dir3-card.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    if (window.X && X.toast) X.toast('البطاقة اتحمّلت ✅');
+  } catch (e) { if (window.X && X.toast) X.toast('تعذّر عمل البطاقة.') }
+};
+
 /* ---------- أقسام «تعلّم» ---------- */
 if (window.LRN) {
   const LR = window.LRN;
@@ -107,6 +136,32 @@ if (window.LRN) {
         { t: 'أبلّغ عن الحساب وأقفل المحادثة', ok: true, f: 'صح. ما تشاركش رقم الكارت أو أي كود أبداً.', n: 2 }] }
     ] }
   ];
+  SC.push(
+    { k: 'bank', t: 'موظف البنك على التليفون', who: 'خدمة العملاء', st: 'مكالمة نصية', steps: [
+      { m: ['مساء الخير، معاك من أمن البنك. فيه عملية مشبوهة على حسابك بـ 8000 جنيه.', 'عشان أوقفها لازم أتأكد إنك صاحب الحساب.'], o: [
+        { t: 'أيوه أنا، اتصرف بسرعة!', ok: false, f: 'الخوف والاستعجال هما سلاح النصّاب. ما تتفاعلش قبل ما تتأكد.', n: 1 },
+        { t: 'هقفل وأكلّم البنك من الرقم المطبوع ورا الكارت', ok: true, f: 'ممتاز. اتصل أنت بالرقم الرسمي، ما تعتمدش على اللي اتصل بيك.', n: 1 }] },
+      { m: ['تمام، قولي رقم الكارت والرقم السري، وكود التفعيل اللي هيوصلك دلوقتي.'], o: [
+        { t: 'أقوله، ده البنك', ok: false, f: 'مفيش بنك بيطلب الرقم السري أو كود التفعيل، أبداً.', n: 2 },
+        { t: 'ما أقولش حاجة. البنك مش بيطلب الأكواد', ok: true, f: 'صح. الكود ده مفتاح حسابك.', n: 2 }] }
+    ] },
+    { k: 'ship', t: 'رسالة «شحنتك متوقفة»', who: 'شحن سريع', st: 'SMS', steps: [
+      { m: ['شحنتك رقم 88213 متوقفة بسبب رسوم ناقصة 15 جنيه.', 'ادفع من هنا خلال ساعتين: http://eg-post-pay.top/track'], o: [
+        { t: 'أدفع، المبلغ بسيط', ok: false, f: 'المبلغ الصغير بيخليك تتساهل، لكن الرابط بيسرق بيانات الكارت.', n: 1 },
+        { t: 'أتجاهل الرابط وأراجع طلباتي من التطبيق الرسمي', ok: true, f: 'تمام. وكمان لاحظ نهاية الرابط .top المشبوهة.', n: 1 }] },
+      { m: ['آخر فرصة! الشحنة هترجع وهتتحاسب على غرامة.'], o: [
+        { t: 'أضغط الرابط بسرعة', ok: false, f: 'التهديد بغرامة هدفه إنك تتصرف من غير تفكير.', n: 2 },
+        { t: 'أحظر الرقم وأبلّغ عن الرسالة كنصب', ok: true, f: 'ممتاز. التبليغ بيحمي ناس تانية.', n: 2 }] }
+    ] },
+    { k: 'job', t: 'عرض شغل من البيت', who: 'شركة توظيف', st: 'متصل', steps: [
+      { m: ['عندنا فرصة شغل من البيت بدخل 15000 جنيه شهرياً، من غير خبرة.', 'بس لازم تدفع 500 جنيه رسوم تدريب الأول.'], o: [
+        { t: 'أدفع، ده استثمار في شغلي', ok: false, f: 'الشغل الحقيقي ما بيطلبش فلوس منك، ده نصب مؤكد.', n: 1 },
+        { t: 'أرفض وأدوّر على الشركة وتقييماتها الأول', ok: true, f: 'صح. دخل كبير من غير خبرة + رسوم مقدّمة = نصب.', n: 1 }] },
+      { m: ['ابعتلي صورة بطاقتك وبياناتك البنكية عشان نعمل عقدك.'], o: [
+        { t: 'أبعت البيانات', ok: false, f: 'صورة البطاقة وبيانات البنك ممكن تتستخدم في سرقة هويتك.', n: 2 },
+        { t: 'أقطع التواصل وأبلّغ الجهات المختصة', ok: true, f: 'قرار سليم. ما تشاركش أوراقك مع جهة ما تتأكدتش منها.', n: 2 }] }
+    ] }
+  );
   let CS = null;
   const chBubbles = () => CS.log.map(x => `<div class="ch-b ${x.me ? 'ch-out' : 'ch-in'}">${E(x.t)}</div>`).join('');
   function chat(b) {
@@ -116,7 +171,7 @@ if (window.LRN) {
     }
     const s = SC[CS.i];
     if (CS.n >= s.steps.length) {
-      const ok = CS.s === s.steps.length, got = ok && LR.reward('ch_' + s.k, 10);
+      LR.done('chat'); const ok = CS.s === s.steps.length, got = ok && LR.reward('ch_' + s.k, 10);
       b.innerHTML = `<h1>${ok ? '🛡️ تصرّف سليم' : '⚠️ وقعت في فخ'}</h1><div class="card"><p class="big">${CS.s}/${s.steps.length}</p><p>${ok ? 'عدّيت كل المواقف صح.' + (got ? ' +10 نقاط.' : '') : 'جرّب تاني وركّز على علامات الاستعجال وطلب الفلوس أو الأكواد.'}</p><div class="row"><button class="pri" onclick="EXT.chStart(${CS.i})">إعادة</button><button onclick="EXT.chHome()">سيناريوهات تانية</button></div></div>`;
       return;
     }
@@ -159,12 +214,39 @@ if (window.LRN) {
   EX.glF = () => {
     const q = document.getElementById('glq').value.trim().toLowerCase();
     const r = GL.filter(g => !q || (g[0] + ' ' + g[1] + ' ' + g[2]).toLowerCase().includes(q));
+    if (q.length >= 3) LR.done('gloss');
     document.getElementById('glr').innerHTML = r.length ? r.map(glRow).join('') : '<p class="sub">مفيش نتيجة.</p>';
   };
   function gloss(b) {
     b.innerHTML = `<h1>📖 قاموس المصطلحات</h1><p class="sub">${GL.length} مصطلح بالعربي والإنجليزي. ابحث بأي لغة.</p><input id="glq" type="text" placeholder="ابحث…" oninput="EXT.glF()" style="margin-bottom:10px"><div id="glr">${GL.map(glRow).join('')}</div>`;
   }
   LR.add('gloss', { ord: 7, ic: '📖', t: 'قاموس المصطلحات', d: 'تصيد، فدية، يوم الصفر، APT… بالعربي والإنجليزي', fn: gloss });
+
+  /* 6) راجع أخطاءك */
+  let RV = null;
+  const wrongList = () => { const st = store.get('st', { q: {} }).q || {}; return ALL.filter(q => { const o = st[q.id]; return o && o.w > o.r }) };
+  function review(b) {
+    if (!RV) {
+      const L = wrongList();
+      b.innerHTML = `<h1>🔁 راجع أخطاءك</h1><p class="sub">الأسئلة اللي غلطت فيها أكتر مما صح. كل إجابة صح بتقرّبك من إنها تختفي من القائمة.</p>
+<div class="card"><p class="big">${L.length}</p><p>${L.length ? 'سؤال محتاج مراجعة.' : 'مفيش أخطاء متراكمة. شغل ممتاز! 🎉 جرّب اختبار التصيد أو تحدي اليوم عشان تجمع بيانات أكتر.'}</p>${L.length ? '<button class="pri" style="width:100%" onclick="EXT.rvStart()">ابدأ المراجعة</button>' : ''}</div>`;
+      return;
+    }
+    if (RV.i >= RV.q.length) {
+      LR.done('review');
+      const got = RV.s >= Math.ceil(RV.q.length / 2) && LR.reward('rv', 5);
+      b.innerHTML = `<h1>✅ خلّصت المراجعة</h1><div class="card"><p class="big">${RV.s}/${RV.q.length}</p><p>${got ? 'ممتاز، +5 نقاط. ' : ''}الأسئلة اللي صح فيها هتخرج من القائمة مع الوقت.</p><div class="row"><button class="pri" onclick="EXT.rvEnd()">رجوع</button></div></div>`;
+      return;
+    }
+    const q = RV.q[RV.i];
+    b.innerHTML = `<p class="sub">مراجعة · سؤال ${RV.i + 1} من ${RV.q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${E(q.m)}</div>
+<div id="rvf">${RV.a == null ? `<div class="row"><button onclick="EXT.rvAns(true)">🎣 نصب</button><button onclick="EXT.rvAns(false)">✅ آمنة</button></div>` : `<div class="res ${RV.a ? 'good' : 'wrong'}"><b>${RV.a ? 'إجابة صحيحة.' : 'إجابة غير صحيحة.'}</b> ${E(q.e)}</div><button class="pri" style="width:100%;margin-top:8px" onclick="EXT.rvNext()">التالي</button>`}</div></div>`;
+  }
+  EX.rvStart = () => { RV = { q: LR.shuf(wrongList()).slice(0, 8), i: 0, s: 0, a: null }; LR.draw() };
+  EX.rvAns = v => { const q = RV.q[RV.i], ok = v === q.s; try { rec(q, ok) } catch (e) { } if (ok) RV.s++; RV.a = ok; LR.draw() };
+  EX.rvNext = () => { RV.i++; RV.a = null; LR.draw() };
+  EX.rvEnd = () => { RV = null; LR.draw() };
+  LR.add('review', { ord: 3, ic: '🔁', t: 'راجع أخطاءك', d: 'الأسئلة اللي غلطت فيها، تتعاد لحد ما تتقنها', fn: review });
 
   /* 5) وضع عرض البحث */
   const SL = [
@@ -187,7 +269,7 @@ if (window.LRN) {
     o.querySelector('.pr-c').textContent = (PI + 1) + '/' + SL.length;
     o.querySelector('.pr-nav button.go').textContent = PI == SL.length - 1 ? 'إنهاء' : 'التالي ←';
   }
-  EX.prGo = d => { if (PI + d >= SL.length) return EX.prClose(); PI = Math.max(0, PI + d); prDraw() };
+  EX.prGo = d => { if (PI + d >= SL.length) { LR.done('pres'); return EX.prClose() } PI = Math.max(0, PI + d); prDraw() };
   EX.prClose = () => { const o = document.getElementById('pro'); if (o) o.remove(); document.removeEventListener('keydown', prKey) };
   EX.prOpen = () => {
     EX.prClose(); PI = 0;
