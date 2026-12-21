@@ -127,9 +127,27 @@ home = function () {
     if (inc) h += `<div class="card" style="border-color:var(--ac2)"><b>🥊 ${E(inc.n || 'صديق')} بيتحداك!</b><p class="sub" style="margin:4px 0 8px">حقّق ${E(inc.s)} من 8 في تحدي أسئلة. جاوب على نفس الأسئلة وقارن.</p><button class="pri" onclick="EXT.chAccept()">اقبل التحدي</button></div>`;
     h += `<div class="card"><h2 style="margin-bottom:4px">🎯 مهمة الأسبوع</h2><p style="margin:0 0 8px">${E(task)}</p>${done ? '<p class="sub" style="margin:0;color:var(--ok)">✅ خلصتها الأسبوع ده. مهمة جديدة الأسبوع الجاي.</p>' : '<button onclick="EXT.wk()">تمت ✅ (+5 نقاط)</button>'}</div>`;
     const t = a.querySelector('.tip'); if (t) t.insertAdjacentHTML('beforebegin', h);
-    if (!store.get('onb', 0)) setTimeout(EX.ob, 350);
+    if (!store.get('onb', 0) && sess() && a.querySelector('.hx')) setTimeout(EX.ob, 350);
   } catch (e) { }
 };
+
+/* ---------- CSS ذاتي للترحيب والأوسمة (يشتغل حتى لو theme.css قديم في الكاش) ---------- */
+function css() {
+  if (document.getElementById('plus2css')) return;
+  const st = document.createElement('style'); st.id = 'plus2css';
+  st.textContent = `.ob{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;color:#fff;overflow:auto;background:radial-gradient(900px 500px at 80% 0,rgba(229,184,79,.2),transparent 70%),linear-gradient(160deg,#0a1220,#14213a 60%,#1d3562)}
+.ob-c{width:100%;max-width:420px;text-align:center}.ob-s{display:flex;flex-direction:column;gap:10px;align-items:stretch}.ob-s[hidden]{display:none}
+.ob-i{font-size:4.5rem;line-height:1}.ob h1{color:#e5b84f;margin:.2rem 0}.ob p{color:#c9d0e0;margin:0 0 10px;line-height:1.8}
+.ob button{font:inherit;cursor:pointer;padding:14px;font-size:1rem;font-weight:700;border-radius:14px;background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(255,255,255,.2)}
+.ob button.pri{background:linear-gradient(135deg,#e5b84f,#b8862b);color:#0a1220;border:0}.ob .ob-skip{background:none;border:0;color:#c9d0e0;font-weight:400}
+.ob-d{display:flex;gap:8px;justify-content:center;margin-top:18px}.ob-d i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.3)}.ob-d i.on{background:#e5b84f;width:22px;border-radius:6px}
+.bd-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:10px}
+.bd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:14px 8px;border-radius:16px;background:var(--sf);border:1px solid var(--ac2)}
+.bd .i{font-size:2.2rem;line-height:1.2}.bd small{color:var(--mu);font-size:.72rem;line-height:1.4}.bd.off{filter:grayscale(1);opacity:.5;border-color:var(--bd)}
+#offb{position:fixed;top:0;left:0;right:0;z-index:99;background:#b3362e;color:#fff;text-align:center;font-size:.85rem;padding:6px 12px}`;
+  document.head.appendChild(st);
+}
+css();
 
 /* ---------- شاشة الترحيب ---------- */
 EX.obGo = n => { document.querySelectorAll('.ob-s').forEach((x, i) => x.hidden = i != n); document.querySelectorAll('.ob-d i').forEach((x, i) => x.classList.toggle('on', i == n)) };
@@ -139,7 +157,8 @@ EX.obEnd = g => {
   if (g == 'student') go('quiz'); else if (g == 'work') { go('learn'); LR.open('org') } else if (g == 'safe') go('ck');
 };
 EX.ob = function () {
-  if (document.getElementById('ob') || store.get('onb', 0)) return;
+  if (document.getElementById('ob') || store.get('onb', 0) || !sess() || tab != 'home') return;
+  css();
   const o = document.createElement('div'); o.id = 'ob'; o.className = 'ob'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true'); o.setAttribute('aria-label', 'أهلاً بيك في درع');
   o.innerHTML = `<div class="ob-c">
 <div class="ob-s"><div class="ob-i">🛡️</div><h1>أهلاً بيك في درع</h1><p>تطبيق بيعلّمك تحمي نفسك من النصب والاختراق، بشكل بسيط وبالتجربة.</p><button class="pri" onclick="EXT.obGo(1)">التالي</button></div>
