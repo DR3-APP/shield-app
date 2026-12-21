@@ -20,18 +20,35 @@ const er = r => r.s == 404 ? 'شغّل setup11.sql في Supabase الأول.'
 function row(k) {
   return `<div class="msg" style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;opacity:${k.active ? 1 : .55}">
 <div style="flex:1;min-width:150px"><b dir="ltr" style="letter-spacing:.5px">${E(k.code)}</b> ${k.active ? '' : '<small style="color:var(--bad)">(موقوف)</small>'}<br><small style="color:var(--mu)">${E(k.label || 'بدون اسم')} · ${E(k.members)} عضو</small></div>
+<button style="padding:6px 10px" data-c="${E(k.code)}" onclick="CLSADM.mem(this.dataset.c)" aria-label="الأعضاء">👥</button>
 <button style="padding:6px 10px" data-c="${E(k.code)}" onclick="CLSADM.copy(this.dataset.c)">📋</button>
 <button style="padding:6px 10px" data-c="${E(k.code)}" onclick="CLSADM.wa(this.dataset.c)">💬</button>
 <button style="padding:6px 10px" data-c="${E(k.code)}" data-on="${k.active ? 0 : 1}" onclick="CLSADM.tog(this.dataset.c,this.dataset.on==1)">${k.active ? 'إيقاف' : 'تفعيل'}</button></div>`;
 }
+C.v = 'codes'; C.R = [];
 C.draw = function () {
   const b = document.getElementById('xclsl'); if (!b) return;
+  document.querySelectorAll('#xclt button').forEach(x => x.setAttribute('aria-pressed', x.dataset.v == C.v));
+  const f = document.getElementById('xclf'); if (f) f.hidden = C.v != 'codes';
+  if (C.v == 'rank') {
+    b.innerHTML = C.R.length ? C.R.map((x, i) => `<button class="msg" style="display:flex;width:100%;gap:8px;align-items:center;text-align:right;opacity:${x.active ? 1 : .6}" data-c="${E(x.code)}" onclick="CLSADM.mem(this.dataset.c)"><span style="width:28px">${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'}</span><span style="flex:1"><b dir="ltr">${E(x.code)}</b> <small style="color:var(--mu)">${E(x.label || '')}</small><br><small style="color:var(--mu)">${E(x.members)} عضو · إجمالي ${E(x.total_xp)} XP</small></span><b title="متوسط النقاط">${E(x.avg_xp)}</b></button>`).join('') + '<p class="sub">الرقم على الشمال = متوسط نقاط الفصل. اضغط على أي فصل تشوف أعضاءه.</p>' : '<p class="sub">لسه مفيش فصول.</p>';
+    return;
+  }
   b.innerHTML = C.L.length ? C.L.map(row).join('') : '<p class="sub">لسه مفيش أكواد.</p>';
 };
 C.load = async function () {
-  const r = await rpc('admin_list_class_codes'), m = document.getElementById('xclsm');
+  const [r, q] = await Promise.all([rpc('admin_list_class_codes'), rpc('admin_class_board')]), m = document.getElementById('xclsm');
   if (!r.ok || !Array.isArray(r.j)) { if (m) m.textContent = er(r); return }
-  C.L = r.j; C.draw();
+  C.L = r.j; C.R = q.ok && Array.isArray(q.j) ? q.j : [];
+  if (!q.ok && C.v == 'rank' && m) m.textContent = q.s == 404 ? 'شغّل setup12.sql في Supabase عشان الترتيب يظهر.' : er(q);
+  C.draw();
+};
+C.view = function (v) { C.v = v; const m = document.getElementById('xclsm'); if (m) m.textContent = ''; if (v == 'rank') C.load(); else C.draw() };
+C.mem = async function (c) {
+  X.modal(`<h2>👥 أعضاء <bdi dir="ltr">${E(c)}</bdi></h2><div id="xclm">جاري التحميل…</div><button style="width:100%;margin-top:10px" onclick="X.close()">إغلاق</button>`);
+  const r = await rpc('admin_class_members', { p_code: c }), b = document.getElementById('xclm'); if (!b) return;
+  if (!r.ok || !Array.isArray(r.j)) { b.textContent = r.s == 404 ? 'شغّل setup12.sql في Supabase الأول.' : er(r); return }
+  b.innerHTML = r.j.length ? r.j.map((x, i) => `<div style="display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--bd)"><span>${['🥇', '🥈', '🥉'][i] || (i + 1) + '.'} ${E(x.name || 'مجهول')}${x.hidden ? ' <small style="color:var(--mu)">(مخفي)</small>' : ''}${x.banned ? ' <small style="color:var(--bad)">(محظور)</small>' : ''}</span><b>${E(x.xp)}</b></div>`).join('') + `<p class="sub" style="margin-top:8px">${r.j.length} عضو</p>` : '<p class="sub">لسه محدش انضم للكود ده.</p>';
 };
 C.create = async function () {
   const lab = document.getElementById('xcln').value.trim(), cd = document.getElementById('xclc').value.trim(), m = document.getElementById('xclsm');
@@ -63,9 +80,10 @@ X.admTools = function () {
   if (!a || document.getElementById('xcls')) return;
   a.insertAdjacentHTML('afterend', `<div class="card" id="xcls"><h2>🎓 أكواد الفصول والجروبات</h2>
 <p class="sub">محدش يقدر ينضم لفصل إلا بكود انت ولّدته هنا. اللي يطلب فصل أو كود بيتواصل معاك.</p>
-<input id="xcln" type="text" maxlength="60" placeholder="اسم الفصل أو الجروب (مثال: 3/أ)" style="direction:rtl;text-align:right;margin-bottom:6px">
+<div class="row" id="xclt" style="margin-bottom:8px"><button data-v="codes" aria-pressed="true" onclick="CLSADM.view('codes')">🔑 الأكواد</button><button data-v="rank" aria-pressed="false" onclick="CLSADM.view('rank')">🏆 ترتيب الفصول</button></div>
+<div id="xclf"><input id="xcln" type="text" maxlength="60" placeholder="اسم الفصل أو الجروب (مثال: 3/أ)" style="direction:rtl;text-align:right;margin-bottom:6px">
 <input id="xclc" type="text" maxlength="20" placeholder="كود بتحدده بنفسك (اختياري، وإلا بيتولّد عشوائي)" style="margin-bottom:8px">
-<button class="pri" style="width:100%" onclick="CLSADM.create()">⚙️ ولّد كود</button>
+<button class="pri" style="width:100%" onclick="CLSADM.create()">⚙️ ولّد كود</button></div>
 <p id="xclsm" class="sub" aria-live="polite"></p><div id="xclsl"></div></div>`);
   C.load();
 };
