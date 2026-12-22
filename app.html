@@ -59,10 +59,19 @@ const Q=[
 {m:"مكالمة: «أنا من البنك، قولّي رقم الكارت والرقم السري لإيقاف عملية مشبوهة»",s:true,e:"البنك مش بيطلب الرقم السري أبداً. اقفل وكلّم البنك على الرقم المطبوع ورا الكارت."},
 {m:"واتساب من رقم جديد: «ده أنا صاحبك غيّرت رقمي. حوّلّي 500 جنيه بسرعة»",s:true,e:"انتحال شخصية. اتأكد بمكالمة صوتية على رقمه القديم قبل أي تحويل."},
 {m:"رسالة: «كود دخولك 3392 صالح 5 دقائق» وإنت لسه فاتح التطبيق بنفسك دلوقتي.",s:false,e:"رسالة متوقعة جاية بعد حركة قمت بيها. المهم ما تشاركش الكود مع حد."}];
-let qi=0,qs=0,answered=false;
+let qi=0,qs=0,qa=null;
+// التقدم بيتحفظ لكل حساب عشان الرجوع أو إعادة التحميل ما يفتحش السؤال من جديد
+const who=()=>((typeof sess=='function'&&sess())||{}).uid||'local';
+function firstToday(id){const k='xpq_'+who(),d=day();let x=store.get(k,null);if(!x||x.d!=d)x={d,ids:[]};if(x.ids.includes(id))return false;x.ids.push(id);store.set(k,x);return true}
+function qzSave(){store.set('qz_'+who(),{ids:Q.map(q=>q.id),i:qi,s:qs,a:qa,pb:!!window._pb})}
+function qzLoad(){const z=store.get('qz_'+who(),null),l=z&&z.ids.map(id=>ALL[id]);if(l&&l.every(Boolean)){Q.length=0;Q.push(...l);qi=z.i;qs=z.s;qa=z.a;window._pb=z.pb}else{newRound();qzSave()}}
+function qzNew(){newRound();qzSave();quiz()}
+function qzNext(){qzLoad();if(qa===null)return quiz();qi++;qa=null;qzSave();quiz()}
+// بنك الأسئلة الإضافي بيتحمّل بعد السكريبت ده، فنستنى لحد ما يكمل
+function notReady(){if(document.readyState!='loading')return false;addEventListener('DOMContentLoaded',()=>render(),{once:true});return true}
 const WA_NUM="201553803073";
 const ALL=Q.slice(),N=15,DN=5;ALL.forEach((q,i)=>q.id=i);
-function newRound(){window._pb=0;const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}Q.length=0;Q.push(...a.slice(0,N))}
+function newRound(){window._pb=0;const a=ALL.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}Q.length=0;Q.push(...a.slice(0,N));qi=0;qs=0;qa=null}
 newRound();
 const CK=["مفعّل التحقق بخطوتين على الإيميل وواتساب","كلمة سر مختلفة لكل حساب مهم","بستخدم مدير كلمات سر أو بسجلها بشكل آمن","نظام الموبايل والتطبيقات محدّثة","ما بفتحش روابط من رسائل غير متوقعة","بعمل نسخة احتياطية من صوري وملفاتي","قفل الشاشة شغال برمز قوي","ما بشاركش أكواد التحقق مع أي حد","ما بدخلش حسابي البنكي من واي فاي عام"];
 const SOS=[
@@ -72,7 +81,7 @@ const SOS=[
 ["حد بيبتزني","ما تدفعش ولا ترد بتهديد.|احفظ المحادثات والأدلة ولا تمسحها.|احظر الحساب بعد حفظ الأدلة.|بلّغ الجهات المختصة وكلّم شخص تثق فيه."],["موبايلي ضاع أو اتسرق","اتصل بشركة المحمول لإيقاف الشريحة.|غيّر كلمات سر الإيميل والحسابات المهمة من جهاز آخر.|استخدم خاصية تحديد الجهاز ومسح بياناته عن بعد.|بلّغ البنك لو فيه تطبيق بنكي على الجهاز."]];
 const $=s=>document.querySelector(s);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 let tab="home";
 function go(t){tab=t;location.hash=t;render()}
 function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button role="tab" aria-selected="${k==tab}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join("")}
@@ -92,14 +101,14 @@ $("#app").innerHTML=`<h1>🛡️ درع</h1><p class="sub">${(store.get("me",nul
 <div class="card"><h2>من الحروب إلى حياتك</h2><p><b>إستونيا 2007:</b> حجب خدمة عن مواقع الدولة والبنوك عبر أجهزة مصابة. <i>الدرس: حدّث جهازك حتى ما يتحول لجزء من هجوم.</i></p><p><b>ستوكسنت 2010:</b> دودة دخلت منشأة معزولة عن الإنترنت عبر وسائط التخزين. <i>الدرس: لا توصّل فلاشة مجهولة.</i></p><p><b>أوكرانيا 2015:</b> انقطاع الكهرباء عن نحو 230 ألف مستهلك بعد اختراق مسبق. <i>الدرس: التصيد غالباً هو الباب الأول.</i></p><div class="src">خلاصة البحث: الحرب السيبرانية مكمّلة للحرب التقليدية لا بديلة عنها، وحماية الفضاء السيبراني مسؤولية وطنية.</div></div>
 <div class="card"><h2>مصر والأمن السيبراني</h2><details><summary>برامج الاستراتيجية الوطنية 2023–2027</summary><ol><li>بناء إطار تشريعي متكامل</li><li>تعزيز الشراكة الوطنية</li><li>بناء دفاعات سيبرانية قوية وقادرة على الصمود</li><li>تعزيز التعاون الدولي</li><li>تغيير ثقافة المجتمع تجاه الأمن السيبراني</li><li>تشجيع البحث العلمي والابتكار</li></ol></details><p class="sub">البرنامج الخامس هو دور تطبيق «درع»: رفع وعي الفرد.</p></div>
 <p class="sub" style="text-align:center">مشروع بحثي: «الحروب السيبرانية كبديل للحروب التقليدية»<br>مدرسة شهداء 25 يناير الثانوية العسكرية</p>`}
-function quiz(){const q=Q[qi];
+function quiz(){if(notReady())return;qzLoad();const q=Q[qi];
 if(qi>=Q.length){const b=store.get("best",0);if(qs>b)store.set("best",qs);
-const perfect=qs==Q.length&&!window._pb;if(perfect){window._pb=1;addXp(25)}
-$("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p>${perfect?"<p><b>🎯 بونص الدرجة الكاملة: +25 نقطة في لوحة المتصدرين</b></p>":""}<p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qi=0;qs=0;newRound();quiz()">إعادة الاختبار</button></div></div>`;return}
-answered=false;
-$("#app").innerHTML=`<p class="sub">سؤال ${qi+1} من ${Q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${esc(q.m)}</div><div class="row"><button onclick="ans(true)">🎣 نصب</button><button onclick="ans(false)">✅ آمنة</button></div><div id="fb"></div></div>`}
-function ans(v){if(answered)return;answered=true;const q=Q[qi],ok=v===q.s;if(ok){qs++;addXp(5)}rec(q,ok);
-$("#fb").innerHTML=`<div class="res ${ok?"good":"wrong"}"><b>${ok?"إجابة صحيحة.":"إجابة غير صحيحة."}</b> ${esc(q.e)}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="qi++;quiz()">${qi==Q.length-1?"شوف النتيجة":"التالي"}</button></div>`}
+const pk='pb_'+who(),perfect=qs==Q.length&&!window._pb&&store.get(pk,0)!=day();if(perfect){window._pb=1;store.set(pk,day());qzSave();addXp(25)}
+$("#app").innerHTML=`<div class="card"><h2>نتيجتك</h2><p class="big">${qs}/${Q.length}</p>${perfect?"<p><b>🎯 بونص الدرجة الكاملة: +25 نقطة في لوحة المتصدرين</b></p>":""}<p>${qs>=Q.length*.8?"ممتاز! عينك مدرّبة على الخداع.":qs>=Q.length*.5?"كويس، لكن راجع علامات التصيد: استعجال، رابط، طلب بيانات.":"محتاج تركيز أكتر: أي رسالة فيها استعجال أو رابط أو جايزة تستاهل الشك."}</p><div class="row"><button class="pri" onclick="qzNew()">إعادة الاختبار</button></div></div>`;return}
+$("#app").innerHTML=`<p class="sub">سؤال ${qi+1} من ${Q.length}</p><div class="card"><h2>الرسالة دي نصب ولا آمنة؟</h2><div class="msg">${esc(q.m)}</div><div class="row"><button onclick="ans(true)">🎣 نصب</button><button onclick="ans(false)">✅ آمنة</button></div><div id="fb"></div></div>`;if(qa!==null)qzFb()}
+function ans(v){qzLoad();const q=Q[qi];if(!q||qa!==null)return quiz();const ok=v===q.s,first=firstToday(q.id);qa=v;if(ok){qs++;if(first)addXp(5)}qzSave();rec(q,ok);qzFb()}
+function qzFb(){const q=Q[qi],ok=qa===q.s;document.querySelectorAll("#app .card .row button").forEach(b=>b.disabled=true);
+$("#fb").innerHTML=`<div class="res ${ok?"good":"wrong"}"><b>${ok?"إجابة صحيحة.":"إجابة غير صحيحة."}</b> ${esc(q.e)}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="qzNext()">${qi==Q.length-1?"شوف النتيجة":"التالي"}</button></div>`}
 function strength(p){if(!p)return null;let s=0;const l=p.length;
 if(l>=8)s++;if(l>=12)s++;if(l>=16)s++;
 if(/[a-z]/.test(p)&&/[A-Z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;
@@ -137,16 +146,17 @@ function addXp(n){store.set('xp',store.get('xp',0)+n);lbSend()}
 function rec(q,ok){const st=store.get('st',{r:0,w:0,q:{}});ok?st.r++:st.w++;const o=st.q[q.id]||{r:0,w:0};ok?o.r++:o.w++;st.q[q.id]=o;store.set('st',st)}
 async function lbTop(){if(CLOUD.url){try{const r=await fetch(CLOUD.url+'/rest/v1/scores?select=name,xp&order=xp.desc&limit=20',{headers:{apikey:CLOUD.key}});if(r.ok)return{cloud:true,rows:await r.json()}}catch(e){}}const xp=store.get('xp',0),me=store.get('me',null)||{};return{cloud:false,rows:xp?[{name:me.name||'أنت',xp}]:[]}}
 async function lbSend(){if(!CLOUD.url)return;try{const me=store.get('me',null)||{};await fetch(CLOUD.url+'/rest/v1/scores?on_conflict=uid',{method:'POST',headers:{apikey:CLOUD.key,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates'},body:JSON.stringify({uid:uid(),name:(me.name||'مجهول').slice(0,40),xp:store.get('xp',0)})})}catch(e){}}
-let DQ=[],di=0,ds=0,dans=false;
-function daily(){const d=day(),s=store.get('dly',null);
+let DQ=[],di=0,ds=0;
+function daily(){if(notReady())return;const d=day(),k='dlp_'+who();let p=store.get(k,null);if(!p||p.d!=d)p={d,i:0,s:0,a:null};
+let s=store.get('dly',null);if(p.i>=DN&&!(s&&s.d==d)){s={d,s:p.s};store.set('dly',s)}
 if(s&&s.d==d){$('#app').innerHTML=`<h1>🔥 تحدي اليوم</h1><div class='card'><p class='big'>${s.s}/${DN}</p><p>خلّصت تحدي النهارده. السلسلة: <b>${stkN()}</b> يوم. ارجع بكرة لتحدي جديد.</p><button onclick="go('board')">شوف تقدمك</button></div>`;return}
-if(!DQ.length||DQ.d!=d){DQ=Array.from({length:DN},(_,k)=>ALL[(d*7+k*9)%ALL.length]);DQ.d=d;di=0;ds=0}
-dans=false;const q=DQ[di];
-$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من ${DN}</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`}
-function dAns(v){if(dans)return;dans=true;const q=DQ[di],ok=v===q.s;if(ok){ds++;addXp(10)}rec(q,ok);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==DN-1?'أنهِ التحدي':'التالي'}</button></div>`}
-function dNext(){di++;if(di>=DN){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==DN)addXp(20);store.set('dly',{d,s:ds})}daily()}
+DQ=Array.from({length:DN},(_,k)=>ALL[(d*7+k*9)%ALL.length]);di=p.i;ds=p.s;const q=DQ[di];
+$('#app').innerHTML=`<p class='sub'>تحدي اليوم · سؤال ${di+1} من ${DN}</p><div class='card'><h2>الرسالة دي نصب ولا آمنة؟</h2><div class='msg'>${esc(q.m)}</div><div class='row'><button onclick='dAns(true)'>🎣 نصب</button><button onclick='dAns(false)'>✅ آمنة</button></div><div id='fb'></div></div>`;if(p.a!==null)dFb(p.a)}
+function dAns(v){const k='dlp_'+who(),d=day();let p=store.get(k,null);if(!p||p.d!=d)p={d,i:0,s:0,a:null};if(p.i!=di||p.a!==null)return daily();const q=DQ[di],ok=v===q.s;p.a=v;if(ok)p.s++;ds=p.s;store.set(k,p);if(ok)addXp(10);rec(q,ok);dFb(v)}
+function dFb(v){const q=DQ[di],ok=v===q.s;document.querySelectorAll('#app .card .row button').forEach(b=>b.disabled=true);$('#fb').innerHTML=`<div class='res ${ok?'good':'wrong'}'><b>${ok?'إجابة صحيحة.':'إجابة غير صحيحة.'}</b> ${esc(q.e)}</div><div class='row' style='margin-top:10px'><button class='pri' onclick='dNext()'>${di==DN-1?'أنهِ التحدي':'التالي'}</button></div>`}
+function dNext(){const k='dlp_'+who(),p=store.get(k,null);if(!p||p.d!=day()||p.a===null||p.i!=di)return daily();p.i++;p.a=null;store.set(k,p);di=p.i;ds=p.s;if(di>=DN){const d=day(),s=store.get('stk',{last:0,n:0});const n=s.last==d-1?s.n+1:s.last==d?s.n:1;store.set('stk',{last:d,n});if(ds==DN)addXp(20);store.set('dly',{d,s:ds})}daily()}
 function board(){const xp=store.get('xp',0),st=store.get('st',{r:0,w:0,q:{}}),tot=st.r+st.w,acc=tot?Math.round(st.r/tot*100):0;
-const hard=Object.entries(st.q).filter(([k,v])=>v.w>0).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
+const hard=Object.entries(st.q).filter(([k,v])=>v.w>0&&ALL[k]).sort((a,b)=>b[1].w-a[1].w).slice(0,3);
 $('#app').innerHTML=`<h1>🏆 التقدم</h1><div class='card'><h2>لوحة المتصدرين</h2><div id='lb' class='sub'>جاري التحميل…</div></div><div class='card'><h2>إحصائياتك</h2><p>نقاطك: <b>${xp}</b> · السلسلة: <b>${stkN()}</b> يوم</p><p>الأسئلة: ${tot} · الصحيح ${acc}%</p><div class='bar'><i style='width:${acc}%;background:var(--ok)'></i></div>${hard.length?`<h2 style='margin-top:12px'>أكتر أسئلة غلطت فيها</h2><ul style='padding-right:20px;margin:0'>${hard.map(([k,v])=>`<li>${esc(ALL[k].m.slice(0,60))}… (${v.w} مرة)</li>`).join('')}</ul>`:`<p class='sub'>جاوب على أسئلة عشان تظهر إحصائياتك.</p>`}</div>`;
 lbTop().then(r=>{$('#lb').innerHTML=r.rows.length?r.rows.map((x,i)=>`<div style='display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--bd)'><span>${['🥇','🥈','🥉'][i]||(i+1)+'.'} ${esc(x.name||'مجهول')}</span><b>${x.xp}</b></div>`).join('')+(r.cloud?'':`<p class='sub'>دلوقتي بتظهر نتيجتك أنت بس. اللوحة الجماعية بتشتغل بعد النشر على استضافة مع قاعدة بيانات.</p>`):'ابدأ الاختبار أو التحدي اليومي لتظهر هنا.'})}
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
@@ -228,7 +238,7 @@ function adminDraw(){const avg=AF.length?(AF.reduce((a,x)=>a+x.rating,0)/AF.leng
 $('#app').innerHTML=`<h1>🛠️ لوحة الإدارة</h1><div class='card'><p>المستخدمين: <span class='big'>${AU.length}</span></p><p>جداد آخر 24 ساعة: <b>${nw}</b> · متوسط التقييم: <b>${avg}</b> ★ (${AF.length})</p><p id='am' class='sub'></p></div>
 <div class='card'><h2>📢 إعلان للجميع</h2>${AN?`<div class='msg'>${esc(AN.text)}</div><button onclick='adAnDel()'>حذف الإعلان الحالي</button>`:`<p class='sub'>مفيش إعلان حالياً.</p>`}<textarea id='an' rows='2' maxlength='300' placeholder='اكتب إعلان جديد' style='width:100%;font:inherit;padding:10px;margin-top:8px;border-radius:10px;border:1px solid var(--bd);background:var(--bg);color:var(--tx)'></textarea><button class='pri' style='margin-top:8px' onclick='adPost()'>نشر</button></div>
 <div class='card'><h2>👥 المستخدمين</h2><input type='text' placeholder='ابحث بالاسم' value='${esc(AQ)}' oninput='AQ=this.value;adminList()' style='direction:rtl;text-align:right;margin-bottom:8px'><div id='ul'></div></div>
-<div class='card'><h2>آراء المستخدمين</h2>${AF.length?AF.map(x=>`<div class='msg'><b style='color:var(--ac2)'>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> ${esc(x.name||'')}<br>${esc(x.comment||'')}<br><button onclick="adFb(${x.id})">حذف</button></div>`).join(''):`<p class='sub'>لسه مفيش آراء.</p>`}</div>`;adminList()}
+<div class='card'><h2>آراء المستخدمين</h2>${AF.length?AF.map(x=>`<div class='msg'><b style='color:var(--ac2)'>${'★'.repeat(x.rating)}${'☆'.repeat(5-x.rating)}</b> ${esc(x.name||'')}<br>${esc(x.comment||'')}<br><button onclick="adFb(\'${x.id}\')">حذف</button></div>`).join(''):`<p class='sub'>لسه مفيش آراء.</p>`}</div>`;adminList()}
 function adminList(){const q=AQ.trim().toLowerCase(),L=AU.filter(x=>!q||(x.name||'').toLowerCase().includes(q)).slice(0,100);
 $('#ul').innerHTML=L.length?L.map(x=>`<details><summary>${esc(x.name||'مجهول')} · <b>${x.xp}</b>${x.hidden?' 🙈':''}${x.banned?' ⛔':''}</summary><div class='row' style='margin:8px 0'><input id='x${x.id}' type='number' min='0' value='${x.xp}' style='flex:2;direction:ltr'><button onclick="adSet('${x.id}')">حفظ النقاط</button></div><div class='row'><button onclick="adZero('${x.id}')">تصفير</button><button onclick="adFlag('${x.id}','h')">${x.hidden?'إظهار في اللوحة':'إخفاء من اللوحة'}</button></div><div class='row' style='margin-top:6px'><button onclick="adFlag('${x.id}','b')">${x.banned?'فك الحظر':'حظر'}</button><button onclick="adDel('${x.id}')" style='color:var(--bad)'>${ADC==x.id?'اضغط تاني: حذف نهائي':'حذف الحساب'}</button></div></details>`).join(''):`<p class='sub'>مفيش نتائج.</p>`}
 function adMsg(t){const e=$('#am');if(e)e.textContent=t}

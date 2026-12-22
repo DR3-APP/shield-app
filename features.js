@@ -442,9 +442,9 @@ X.lockUI = function (ok, cancel) {
   const tryCode = async c => {
     const w = wait(); if (w > 0) { msg('استنى ' + w + ' ثانية.'); return }
     let good = false; try { good = (await sha(L.salt + c)) === L.h } catch (e) { }
-    if (good) { X.fails = 0; fin() } else {
-      X.fails = (X.fails || 0) + 1;
-      if (X.fails >= 5) { store.set('lu', Date.now() + 30000); X.fails = 0; msg('محاولات كتير. استنى 30 ثانية.') } else msg('غلط. جرّب تاني.');
+    if (good) { store.set('lf', 0); fin() } else {
+      const n = store.get('lf', 0) + 1; store.set('lf', n);
+      if (n >= 5) { store.set('lu', Date.now() + 30000); store.set('lf', 0); msg('محاولات كتير. استنى 30 ثانية.') } else msg('غلط. جرّب تاني.');
     }
   };
   if (L.t == 'pin') padPin($('#xlp'), 4, tryCode);
@@ -545,7 +545,7 @@ rep = function () { X.report() };
 const _rec = rec; rec = function (q, ok) { _rec(q, ok); X.touch() };
 const _logout = logout;
 logout = async function () {
-  X.booted = false; X.N = []; X.A = []; ['la', 'av', 'annSeen', 'lock', 'lu'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } });
+  X.booted = false; X.N = []; X.A = []; ['la', 'av', 'annSeen', 'lock', 'lu', 'lf'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } });
   const l = $('#xlock'); if (l) l.remove(); X.close();
   await _logout(); X.hdr();
 };

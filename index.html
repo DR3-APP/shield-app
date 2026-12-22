@@ -117,7 +117,7 @@ let dp=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;d
 function instNow(){if(dp)dp.prompt()}
 if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 fetch("%D8%AF%D8%B1%D8%B9.apk",{method:"HEAD"}).then(r=>{if(!r.ok)return;const n=+r.headers.get("content-length");if(n)document.getElementById("apks").textContent="APK · "+(n/1048576).toFixed(1)+" ميجا";document.getElementById("apk").hidden=false}).catch(()=>{});
-const $=s=>document.querySelector(s);function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML}
+const $=s=>document.querySelector(s);function esc(t){const d=document.createElement("div");d.textContent=t;return d.innerHTML.replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 
 function strength(p){if(!p)return null;let s=0;const l=p.length;
 if(l>=8)s++;if(l>=12)s++;if(l>=16)s++;

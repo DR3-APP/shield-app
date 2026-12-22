@@ -40,7 +40,7 @@ const today = () => BONUS[(day() * 5 + 3) % BONUS.length];
 
 BNS.draw = function () {
   const host = $('#bnh'); if (!host) return;
-  const s = store.get('bon', null);
+  const s = store.get('bon_' + who(), null);
   if (s && s.d == day()) {
     host.innerHTML = `<div class="card"><h2>⭐ سؤال البونص</h2><p>${s.ok ? 'جبته صح النهارده: +' + BP + ' نقطة ✅' : 'مجبتهوش صح النهارده. في سؤال جديد بكرة.'}</p></div>`;
     return;
@@ -52,10 +52,10 @@ BNS.draw = function () {
 ${order.map(i => `<button style="width:100%;text-align:right;margin-bottom:8px" onclick="BNS.pick(${i})">${esc(BNS.opts[i])}</button>`).join('')}<div id="bnf"></div></div>`;
 };
 BNS.pick = function (i) {
-  if (BNS.done) return; BNS.done = true;
+  if (BNS.done || (store.get('bon_' + who(), null) || {}).d === day()) return; BNS.done = true;
   const q = today(), ok = i === 0;
-  store.set('bon', { d: day(), ok });
-  if (ok) addXp(BP,'bonus');
+  store.set('bon_' + who(), { d: day(), ok });
+  if (ok) addXp(BP);
   $('#bnf').innerHTML = `<div class="res ${ok ? 'good' : 'wrong'}"><b>${ok ? 'صح! +' + BP + ' نقطة.' : 'غلط. الصح: ' + esc(q.c)}</b> ${esc(q.e)}</div>`;
 };
 
@@ -69,7 +69,4 @@ daily = function () {
     BNS.draw();
   }
 };
-// امسح حالة البونص عند الخروج
-const _logout = logout;
-logout = async function () { try { localStorage.removeItem('bon') } catch (e) { } await _logout() };
 })();

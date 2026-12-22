@@ -18,7 +18,7 @@ L.clr = () => { L.tm.forEach(clearTimeout); L.tm = [] };
 L.redraw = id => { if (tab === 'learn' && L.cur === id) L.draw() };
 L.later = (fn, ms) => { L.tm.push(setTimeout(fn, ms)) };
 // مكافأة مرة واحدة في اليوم لكل مفتاح
-L.once = k => { const s = store.get('lrn', {}); if (s[k] === day()) return false; s[k] = day(); store.set('lrn', s); return true };
+L.once = k => { const K = 'lrn_' + who(), s = store.get(K, {}); if (s[k] === day()) return false; s[k] = day(); store.set(K, s); return true };
 // اكتمال القسم: بيتسجّل بس لما المستخدم يعمل النشاط فعلاً (مش بمجرد الفتح)
 L.done = id => { const d = store.get('lrc', []); if (!d.includes(id)) { d.push(id); store.set('lrc', d) } };
 // تقدّم جزئي: القسم بيكتمل لما تتسجّل total مفاتيح مختلفة
@@ -97,7 +97,7 @@ if (location.hash.slice(1) === 'learn' && sess()) { tab = 'learn'; render() }
 // تنضيف مفاتيح التعلّم عند الخروج
 {
   const _lo = logout;
-  logout = async function () { ['lrn', 'lrd', 'lrc', 'lrp', 'rq', 'org', 'cls'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } }); await _lo() };
+  logout = async function () { ['lrd', 'lrc', 'lrp', 'org', 'cls'].forEach(k => { try { localStorage.removeItem(k) } catch (e) { } }); await _lo() };
 }
 
 /* ---------- 2) خط زمني للوقائع ---------- */

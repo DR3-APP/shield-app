@@ -106,7 +106,7 @@ L.rqS = () => { R = { q: shuf(RQ).slice(0, 6).map(x => ({ x, o: shuf([x.c].conca
 L.rqR = L.rqS; L.rqB = () => { R = null; L.draw() };
 L.rqA = (btn, ok) => {
   if (R.a) return; R.a = true; const it = R.q[R.i]; let xp = false;
-  if (ok) { R.s++; const done = store.get('rq', []), id = RQ.indexOf(it.x); if (!done.includes(id)) { done.push(id); store.set('rq', done); try { addXp(5); xp = true } catch (e) { } } }
+  if (ok) { R.s++; const done = store.get('rq_' + who(), []), id = RQ.indexOf(it.x); if (!done.includes(id)) { done.push(id); store.set('rq_' + who(), done); try { addXp(5); xp = true } catch (e) { } } }
   document.querySelectorAll('#lrb .lr-opt').forEach(x => x.disabled = true);
   $('#rqf').innerHTML = `<div class="res ${ok ? 'good' : 'wrong'}"><b>${ok ? 'صح.' : 'غلط. الصح: ' + E(it.x.c)}</b>${xp ? ' +5 نقط' : ''}</div><div class="row" style="margin-top:10px"><button class="pri" onclick="LRN.rqN()">${R.i == R.q.length - 1 ? 'النتيجة' : 'التالي'}</button></div>`;
 };
