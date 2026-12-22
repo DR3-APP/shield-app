@@ -79,5 +79,19 @@ X2.ok = async (id, el) => { const r = await rpc('news_report_resolve', { p_id: i
 
 L.add('assess', { ord: 0, ic: '📊', t: 'قيس مستواك وخد شهادة', d: 'اختبار قبلي وبعدي بتصحيح على السيرفر', fn: assess });
 L.add('scam', { ord: 20, ic: '🚩', t: 'بلّغ عن رسالة نصب', d: 'ابعت للمشرفين رسالة وصلتك', fn: scam });
-const _lo = logout; logout = async function () { T = null; X2.cert = null; await _lo() };
+// الخروج بيمسح التقدم من الجهاز، فبنحفظ نسخة لكل حساب ونرجّعها لما يدخل تاني
+const KEEP = ['lrc', 'lrp', 'lrd', 'org', 'cls', 'best', 'ck', 'st', 'stk', 'fb'];
+const restore = () => {
+  const s = sess(); if (!s || !s.uid) return;
+  const k = 'bk_' + s.uid, d = store.get(k, null); if (!d) return;
+  Object.keys(d).forEach(n => store.set(n, d[n]));
+  localStorage.removeItem(k);
+};
+const _lo = logout; logout = async function () {
+  const s = sess();
+  if (s && s.uid) { const d = {}; KEEP.forEach(n => { const v = store.get(n, null); if (v !== null) d[n] = v }); store.set('bk_' + s.uid, d) }
+  T = null; X2.cert = null; await _lo();
+};
+const _rn = render; render = function () { restore(); _rn() };
+restore();
 })();
