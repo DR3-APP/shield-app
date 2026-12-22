@@ -111,7 +111,7 @@ function draw() {
   g.fillText(nm, W / 2, 490);
   g.fillStyle = '#c9d0e0'; g.font = '38px ' + F;
   g.fillText('لوصوله إلى رتبة «' + rank() + '» في تطبيق «درع» للأمان الرقمي', W / 2, 600);
-  g.fillText('نقاط الجاهزية: ' + pts() + ' من 100  ·  النقاط: ' + store.get('xp', 0), W / 2, 670);
+  g.fillText('نقاط الجاهزية: ' + pts() + ' من 1000  ·  النقاط: ' + store.get('xp', 0), W / 2, 670);
   g.fillStyle = '#e5b84f'; g.font = '32px ' + F;
   g.fillText(new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 760);
   g.fillStyle = '#8f9ab3'; g.font = '26px ' + F;

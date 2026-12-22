@@ -42,14 +42,14 @@ home = function () {
     const p = pts(), ri = rankIdx(p), nxt = RT[ri + 1], C = 326.7;
     const need = nxt == null ? 'وصلت لأعلى رتبة 👑' : 'فاضل ' + Math.max(0, nxt - p) + ' نقطة على «' + RANKS[ri + 1] + '»';
     const tip = TIPS[day() % TIPS.length];
-    const html = `<div class="hx" id="hx"><div class="hx-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="hxf" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="hx-c"><b>${p}</b><small>من 100</small></div></div>
+    const html = `<div class="hx" id="hx"><div class="hx-ring"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="hxf" cx="60" cy="60" r="52" stroke-dasharray="${C}" stroke-dashoffset="${C}"/></svg><div class="hx-c"><b>${p}</b><small>من 1000</small></div></div>
 <div class="hx-t"><small>رتبتك</small><h2>${E(rank())}</h2><p>${E(need)}</p><div class="hx-chips"><span>🔥 ${stkN()} يوم</span><span>⭐ ${store.get('xp', 0)} XP</span></div></div></div>
 <div class="qa"><button onclick="go('quiz')"><b>🎣</b>تصيد</button><button onclick="go('daily')"><b>🔥</b>التحدي</button><button onclick="go('sos')"><b>🚨</b>طوارئ</button><button onclick="go('learn')"><b>🎓</b>تعلّم</button></div>
 <div class="card" style="display:flex;gap:10px;align-items:center"><div style="flex:1"><b>📸 شارك إنجازك</b><br><small style="color:var(--mu)">بطاقة بصورة جاهزة برتبتك ونقاطك.</small></div><button class="pri" onclick="EXT.card()">اعمل بطاقة</button></div>
 <div class="card tip"><div class="i">💡</div><div><small>نصيحة اليوم</small><p style="margin:2px 0 0">${E(tip)}</p></div></div>`;
     const sub = a.querySelector('.sub');
     if (sub) sub.insertAdjacentHTML('afterend', html); else a.insertAdjacentHTML('afterbegin', html);
-    requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('hxf'); if (f) f.style.strokeDashoffset = C * (1 - p / 100) }));
+    requestAnimationFrame(() => requestAnimationFrame(() => { const f = document.getElementById('hxf'); if (f) f.style.strokeDashoffset = C * (1 - p / 1000) }));
   } catch (e) { }
 };
 
@@ -103,7 +103,7 @@ EX.card = async function () {
     x.fillStyle = '#c9d0e0'; x.font = '34px ' + F; x.fillText(me.name ? me.name : 'مستخدم درع', 540, 720);
     x.fillStyle = '#fff'; x.font = '800 110px ' + F; x.fillText(rank(), 540, 860);
     x.fillStyle = 'rgba(255,255,255,.14)'; x.fillRect(190, 920, 700, 26); x.fillStyle = '#e5b84f'; x.fillRect(190, 920, 700 * p / 100, 26);
-    x.fillStyle = '#c9d0e0'; x.font = '36px ' + F; x.fillText('جاهزيتي الأمنية ' + p + '/100  ·  🔥 ' + stkN() + ' يوم  ·  ' + store.get('xp', 0) + ' XP', 540, 1010);
+    x.fillStyle = '#c9d0e0'; x.font = '36px ' + F; x.fillText('جاهزيتي الأمنية ' + p + '/1000  ·  🔥 ' + stkN() + ' يوم  ·  ' + store.get('xp', 0) + ' XP', 540, 1010);
     x.fillStyle = '#fff'; x.font = '700 44px ' + F; x.fillText('وعيك هو خط دفاعك الأول', 540, 1150);
     x.fillStyle = '#e5b84f'; x.font = '34px ' + F; x.fillText('dr3-app.github.io/shield-app', 540, 1220);
     const blob = await new Promise(r => c.toBlob(r, 'image/png')), f = new File([blob], 'dir3-card.png', { type: 'image/png' });

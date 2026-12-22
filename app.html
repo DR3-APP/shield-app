@@ -86,9 +86,11 @@ let tab="home";
 function go(t){tab=t;location.hash=t;render()}
 function nav(){$("#nav").innerHTML=TABS.map(([k,i,l])=>`<button role="tab" aria-selected="${k==tab}" onclick="go('${k}')"><b>${i}</b>${l}</button>`).join("")}
 function render(){thb();if(tab=="policy"){$("#nav").innerHTML="";policy();window.scrollTo(0,0);return}if(!store.get("me",null)){$("#nav").innerHTML="";reg();window.scrollTo(0,0);return}nav();({home,quiz,pw,ck,sos,board,daily,me:about})[tab]();window.scrollTo(0,0)}
-const RANKS=["مستجد","جندي","جندي أول","عريف","رقيب","رقيب أول","ملازم","نقيب","رائد","قائد الدرع"];
-const RT=[0,10,20,30,40,50,60,70,80,92];
-function pts(){const b=store.get("best",0),d=store.get("ck",[]).length;return Math.min(100,Math.round(b/Q.length*50+d/CK.length*50))}
+const RANKS=["مستجد","جندي","جندي أول","عريف","رقيب","رقيب أول","مساعد","ملازم","ملازم أول","نقيب","رائد","مقدم","عقيد","عميد","لواء","فريق","قائد الدرع"];
+const RT=[0,50,100,150,200,260,320,380,440,500,570,640,710,780,850,900,960];
+// من 1000: اختبار التصيد 300 + التأمين 200 + أقسام تعلّم 200 + نقاطك 300 (كل 10 XP بنقطة)
+function pts(){const L=window.LRN,d=store.get("lrc",[]),l=L&&L.S.length?L.S.filter(x=>d.includes(x.id)).length/L.S.length:0;
+return Math.min(1000,Math.round(store.get("best",0)/Q.length*300+store.get("ck",[]).length/CK.length*200+l*200+Math.min(300,store.get("xp",0)/10)))}
 function rankIdx(p){let r=0;for(let i=0;i<RT.length;i++)if(p>=RT[i])r=i;return r}
 function rank(){return RANKS[rankIdx(pts())]}
 function home(){const best=store.get("best",null),done=store.get("ck",[]).length;
@@ -97,7 +99,7 @@ $("#app").innerHTML=`<h1>🛡️ درع</h1><p class="sub">${(store.get("me",nul
 <div class="card"><h2>حالتك دلوقتي</h2><p>أفضل نتيجة في اختبار التصيد: <span class="big">${best==null?"—":best+"/"+Q.length}</span></p><p>إجراءات التأمين المكتملة: <span class="big">${done}/${CK.length}</span></p></div>
 <div class="row"><button class="pri" onclick="go('quiz')">ابدأ اختبار التصيد</button><button onclick="go('ck')">افحص تأمينك</button></div>
 <div class="card" style="margin-top:12px"><h2>🔥 تحدي اليوم</h2><p class='sub'>${DN} أسئلة جديدة كل يوم + سؤال بونص. السلسلة: ${stkN()} يوم · نقاطك: ${store.get('xp',0)}</p><button class='pri' onclick="go('daily')">${store.get('dly',{}).d==day()?'شوف نتيجتك':'ابدأ التحدي'}</button></div>
-<div class="card"><h2>رتبتك: ${rank()}</h2><div class="bar"><i style="width:${pts()}%;background:var(--ac2)"></i></div><p class="sub">${pts()} من 100 نقطة${rankIdx(pts())<RT.length-1?" · باقي "+(RT[rankIdx(pts())+1]-pts())+" نقطة وتبقى «"+RANKS[rankIdx(pts())+1]+"»":" · وصلت لأعلى رتبة"}. ارفع رتبتك باختبار التصيد وقائمة التأمين.</p><button onclick="rep()">📋 تقرير الجاهزية</button><pre id="rp" style="white-space:pre-wrap;font:inherit"></pre></div>
+<div class="card"><h2>رتبتك: ${rank()}</h2><div class="bar"><i style="width:${pts()/10}%;background:var(--ac2)"></i></div><p class="sub">${pts()} من 1000 نقطة${rankIdx(pts())<RT.length-1?" · باقي "+(RT[rankIdx(pts())+1]-pts())+" نقطة وتبقى «"+RANKS[rankIdx(pts())+1]+"»":" · وصلت لأعلى رتبة"}. ارفع رتبتك باختبار التصيد وقائمة التأمين.</p><button onclick="rep()">📋 تقرير الجاهزية</button><pre id="rp" style="white-space:pre-wrap;font:inherit"></pre></div>
 <div class="card"><h2>من الحروب إلى حياتك</h2><p><b>إستونيا 2007:</b> حجب خدمة عن مواقع الدولة والبنوك عبر أجهزة مصابة. <i>الدرس: حدّث جهازك حتى ما يتحول لجزء من هجوم.</i></p><p><b>ستوكسنت 2010:</b> دودة دخلت منشأة معزولة عن الإنترنت عبر وسائط التخزين. <i>الدرس: لا توصّل فلاشة مجهولة.</i></p><p><b>أوكرانيا 2015:</b> انقطاع الكهرباء عن نحو 230 ألف مستهلك بعد اختراق مسبق. <i>الدرس: التصيد غالباً هو الباب الأول.</i></p><div class="src">خلاصة البحث: الحرب السيبرانية مكمّلة للحرب التقليدية لا بديلة عنها، وحماية الفضاء السيبراني مسؤولية وطنية.</div></div>
 <div class="card"><h2>مصر والأمن السيبراني</h2><details><summary>برامج الاستراتيجية الوطنية 2023–2027</summary><ol><li>بناء إطار تشريعي متكامل</li><li>تعزيز الشراكة الوطنية</li><li>بناء دفاعات سيبرانية قوية وقادرة على الصمود</li><li>تعزيز التعاون الدولي</li><li>تغيير ثقافة المجتمع تجاه الأمن السيبراني</li><li>تشجيع البحث العلمي والابتكار</li></ol></details><p class="sub">البرنامج الخامس هو دور تطبيق «درع»: رفع وعي الفرد.</p></div>
 <p class="sub" style="text-align:center">مشروع بحثي: «الحروب السيبرانية كبديل للحروب التقليدية»<br>مدرسة شهداء 25 يناير الثانوية العسكرية</p>`}
@@ -162,7 +164,7 @@ lbTop().then(r=>{$('#lb').innerHTML=r.rows.length?r.rows.map((x,i)=>`<div style=
 let dip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dip=e});
 function inst(){if(dip){dip.prompt()}else{$('#im').textContent='من قائمة المتصفح اختار «إضافة إلى الشاشة الرئيسية».'}}
 function shr(){const u="https://dr3-app.github.io/shield-app/";if(navigator.share){navigator.share({title:"درع — أمانك الرقمي",url:u}).catch(()=>{})}else{try{navigator.clipboard.writeText(u);$("#shm").textContent="تم نسخ الرابط."}catch(e){$("#shm").textContent="انسخ الرابط من شريط العنوان."}}}
-function rep(){const t=`تقرير جاهزية «درع»\nالرتبة: ${rank()}\nالنقاط: ${pts()}/100\nاختبار التصيد: ${store.get("best",0)}/${Q.length}\nإجراءات التأمين: ${store.get("ck",[]).length}/${CK.length}`;$("#rp").textContent=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}}
+function rep(){const t=`تقرير جاهزية «درع»\nالرتبة: ${rank()}\nالنقاط: ${pts()}/1000\nاختبار التصيد: ${store.get("best",0)}/${Q.length}\nإجراءات التأمين: ${store.get("ck",[]).length}/${CK.length}`;$("#rp").textContent=t;try{navigator.clipboard.writeText(t).catch(()=>{})}catch(e){}}
 function pw(){$("#app").innerHTML=`<h1>🔑 فاحص كلمة السر</h1><p class="sub">الفحص بيحصل على جهازك فقط، ولا بيتبعت ولا بيتخزن أي حاجة.</p><div class="card"><input id="p" type="password" autocomplete="off" placeholder="اكتب كلمة سر للتجربة (متكتبش كلمتك الحقيقية)" oninput="chk()"><label class="ck" style="border:0"><input type="checkbox" onchange="$('#p').type=this.checked?'text':'password'"> إظهار</label><div class="bar"><i id="b"></i></div><div id="o"></div></div><div class="card"><h2>قاعدة سريعة</h2><p>الطول أهم من التعقيد: جملة من 4 كلمات عشوائية أقوى وأسهل في الحفظ.</p></div>`}
 function chk(){const r=strength($("#p").value),b=$("#b");
 if(!r){b.style.width="0";$("#o").innerHTML="";return}
@@ -313,6 +315,7 @@ o.innerHTML=`<div class='res ${lv[0]}' ${lv[0]?'':"style='border:1px solid var(-
 <script src="ext.js"></script>
 <script src="classes.js"></script>
 <script src="plus2.js"></script>
+<script src="extra.js"></script>
 <link rel="stylesheet" href="theme.css">
 </body>
 </html>
