@@ -77,7 +77,7 @@ X2.send = async () => {
 };
 X2.ok = async (id, el) => { const r = await rpc('news_report_resolve', { p_id: id }); if (r.ok) el.parentElement.remove() };
 
-L.add('assess', { ord: 0, ic: '📊', t: 'قيس مستواك وخد شهادة', d: 'اختبار قبلي وبعدي بتصحيح على السيرفر', fn: assess });
+L.add('assess', { ord: 0.5, ic: '📊', t: 'قيس مستواك وخد شهادة', d: 'اختبار قبلي وبعدي بتصحيح على السيرفر', fn: assess });
 L.add('scam', { ord: 20, ic: '🚩', t: 'بلّغ عن رسالة نصب', d: 'ابعت للمشرفين رسالة وصلتك', fn: scam });
 // الخروج بيمسح التقدم من الجهاز، فبنحفظ نسخة لكل حساب ونرجّعها لما يدخل تاني
 const KEEP = ['lrc', 'lrp', 'lrd', 'org', 'cls', 'best', 'ck', 'st', 'stk', 'fb'];
@@ -87,11 +87,48 @@ const restore = () => {
   Object.keys(d).forEach(n => store.set(n, d[n]));
   localStorage.removeItem(k);
 };
+// ونسخة على السيرفر، عشان التقدم يرجع حتى من جهاز تاني
+let pulled = null, last = '';
+const snap = () => { const d = {}; KEEP.forEach(n => { const v = store.get(n, null); if (v !== null) d[n] = v }); return d };
+const uni = (a, b) => [...new Set([...(a || []), ...(b || [])])];
+function merge(d) {
+  Object.keys(d).forEach(n => {
+    if (!KEEP.includes(n)) return;
+    const v = store.get(n, null);
+    if (v === null) store.set(n, d[n]);
+    else if (n === 'lrc') store.set(n, uni(v, d[n]));
+    else if (n === 'best') store.set(n, Math.max(v, d[n]));
+    else if (n === 'lrp') { Object.keys(d[n]).forEach(k => { v[k] = uni(v[k], d[n][k]) }); store.set(n, v) }
+  });
+}
+async function push() {
+  const s = sess(); if (!s || pulled !== s.uid) return; // ما نكتبش فوق السيرفر قبل ما نقرا منه
+  const d = snap(), j = JSON.stringify(d); if (j === last) return;
+  const r = await api('/rest/v1/progress?on_conflict=uid', { m: 'POST', h: { Prefer: 'resolution=merge-duplicates,return=minimal' }, b: { uid: s.uid, data: d } });
+  if (r.ok) last = j;
+}
+let pulling = false;
+async function pull() {
+  const s = sess(); if (!s || pulled === s.uid || pulling) return;
+  pulling = true;
+  const r = await api('/rest/v1/progress?uid=eq.' + s.uid + '&select=data');
+  pulling = false;
+  if (!r.ok || !Array.isArray(r.j) || (sess() || {}).uid !== s.uid) return;
+  const before = JSON.stringify(snap());
+  if (r.j[0]) merge(r.j[0].data);
+  pulled = s.uid;
+  if (JSON.stringify(snap()) !== before && ['home', 'learn', 'ck', 'board'].includes(tab)) render();
+  push();
+}
+setInterval(() => { pull(); push() }, 15000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) push() });
 const _lo = logout; logout = async function () {
+  try { await push() } catch (e) { }
+  pulled = null; last = '';
   const s = sess();
   if (s && s.uid) { const d = {}; KEEP.forEach(n => { const v = store.get(n, null); if (v !== null) d[n] = v }); store.set('bk_' + s.uid, d) }
   T = null; X2.cert = null; await _lo();
 };
-const _rn = render; render = function () { restore(); _rn() };
-restore();
+const _rn = render; render = function () { restore(); _rn(); pull() };
+restore(); pull();
 })();
